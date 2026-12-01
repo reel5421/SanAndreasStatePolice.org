@@ -1,0 +1,129 @@
+/* SASP — sdílený vzhled webu (stejný styl jako formuláře) */
+:root {
+    --bg: #07090e; --panel: #0f141d; --panel-2: #141b27; --line: #1f2a3b;
+    --gold: #c59b27; --gold-2: #e3bd4f; --blue: #3b82f6; --navy: #1e3a8a;
+    --text: #e6edf3; --muted: #8b98a9;
+}
+
+body {
+    background:
+        radial-gradient(900px 420px at 50% -120px, rgba(30, 58, 138, .35), transparent 70%),
+        radial-gradient(600px 300px at 100% 100%, rgba(197, 155, 39, .06), transparent 70%),
+        var(--bg) !important;
+    background-attachment: fixed !important;
+}
+
+/* ---------- Navigace, patička, tlačítka ---------- */
+nav { background: rgba(13, 17, 23, .92) !important; backdrop-filter: blur(6px); border-bottom: 1px solid var(--line) !important; }
+nav a { border-radius: 8px !important; }
+nav a:hover, nav a.active { background: rgba(197, 155, 39, .1) !important; color: var(--gold) !important; }
+footer { background: #0a0f18 !important; border-top: 1px solid var(--line) !important; letter-spacing: .3px; }
+
+.btn-back {
+    background: rgba(255, 255, 255, .03) !important; border: 1px solid var(--line) !important;
+    border-radius: 9px !important; color: var(--text) !important;
+    transition: border-color .18s, color .18s, background .18s !important;
+}
+.btn-back:hover { border-color: var(--gold) !important; color: var(--gold) !important; background: rgba(197, 155, 39, .07) !important; }
+
+.btn-login { border-radius: 9px !important; transition: background .18s, color .18s, transform .15s !important; }
+.btn-login:hover { transform: translateY(-1px); }
+
+/* ---------- Nadpisy stránek ---------- */
+.page-title, .hero-title { text-align: center; }
+.page-title h2, .hero-title h2 {
+    color: #fff !important; font-weight: 800 !important; letter-spacing: 2px; text-transform: uppercase;
+    font-size: 2rem !important;
+}
+.page-title h2::after, .hero-title h2::after {
+    content: ""; display: block; width: 64px; height: 3px; margin: .9rem auto 0;
+    background: linear-gradient(90deg, var(--gold), var(--gold-2)); border-radius: 3px;
+}
+.page-title p, .hero-title p { color: var(--muted) !important; margin-top: .9rem !important; }
+
+/* ---------- Karty (společný základ) ---------- */
+.card, .division-card, .leader-card, .contact-card, .sop-card, .media-section,
+.timeline-content, .login-card, .soon-box, .table-container, .highlight-box {
+    position: relative;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel)) !important;
+    border: 1px solid var(--line) !important;
+    border-radius: 14px !important;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .04);
+    transition: transform .2s, border-color .2s, box-shadow .2s;
+}
+.card { border-top: 1px solid var(--line) !important; overflow: hidden; }
+.card::before, .login-card::before, .soon-box::before, .leader-card::before, .contact-card::before, .sop-card::before {
+    content: ""; position: absolute; inset: 0 0 auto 0; height: 3px;
+    background: linear-gradient(90deg, var(--navy), var(--blue) 45%, var(--gold));
+}
+.card:hover, .leader-card:hover, .contact-card:hover, .division-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(197, 155, 39, .55) !important;
+    box-shadow: 0 24px 56px rgba(0, 0, 0, .6), 0 0 0 1px rgba(197, 155, 39, .12);
+}
+.division-card { border-left: 4px solid var(--blue) !important; }
+.division-card h3, .card-header h3, .contact-card h3, .sop-card h3, .media-section h3 { color: #fff !important; letter-spacing: .3px; }
+.division-card p, .card-description { color: var(--muted) !important; }
+
+.card-btn, .btn {
+    border-radius: 10px !important;
+    background: rgba(197, 155, 39, .08) !important;
+    border: 1px solid rgba(197, 155, 39, .55) !important;
+    color: var(--gold-2) !important;
+    font-weight: 700 !important; letter-spacing: .5px;
+    transition: background .18s, color .18s, transform .15s, box-shadow .15s !important;
+}
+.card-btn:hover, .btn:hover {
+    background: linear-gradient(135deg, var(--gold-2), var(--gold)) !important;
+    color: #0b0e14 !important; transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(197, 155, 39, .3);
+}
+
+/* ---------- Vedení / kontakty ---------- */
+.leader-role { color: var(--gold-2) !important; letter-spacing: 1.2px; text-transform: uppercase; font-weight: 700; }
+.leader-name { color: #fff !important; }
+.leader-card img { filter: drop-shadow(0 6px 14px rgba(0, 0, 0, .5)); }
+.leader-contact { color: var(--muted) !important; }
+.leader-contact span { color: var(--text) !important; }
+
+/* ---------- Roster / tabulky ---------- */
+.search-box input {
+    background: #080c13 !important; border: 1px solid #263246 !important; border-radius: 9px !important;
+    padding: .8rem 1rem !important; color: var(--text) !important;
+    transition: border-color .18s, box-shadow .18s;
+}
+.search-box input:focus { outline: none !important; border-color: var(--gold) !important; box-shadow: 0 0 0 3px rgba(197, 155, 39, .18); }
+.table-container { overflow-x: auto; overflow-y: hidden; }
+table th { background: #0b1322 !important; color: var(--gold-2) !important; letter-spacing: 1.2px; border-bottom: 2px solid rgba(197, 155, 39, .4) !important; }
+table td { border-bottom: 1px solid rgba(31, 42, 59, .8) !important; }
+table tbody tr { transition: background .15s; }
+table tbody tr:hover { background: rgba(59, 130, 246, .08) !important; }
+tr.section-header td {
+    background: linear-gradient(90deg, rgba(30, 58, 138, .55), rgba(30, 58, 138, .12)) !important;
+    color: #fff !important; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; font-size: .78rem;
+    border-left: 4px solid var(--gold) !important;
+}
+.badge-shift { border-radius: 6px !important; }
+
+/* ---------- Timeline / média / SOP ---------- */
+.timeline-content:hover { border-color: rgba(197, 155, 39, .5) !important; }
+.timeline-content h3 { color: var(--gold-2) !important; }
+.media-item { background: rgba(8, 12, 19, .8) !important; border: 1px solid var(--line) !important; border-radius: 10px !important; }
+.sop-card h3 { border-bottom: 1px solid var(--line) !important; }
+.alert-box, .highlight-box { border-radius: 10px !important; }
+.law-item, .code-item { border-radius: 10px !important; border-color: var(--line) !important; }
+
+/* ---------- Login / Galerie ---------- */
+.login-card, .soon-box { overflow: hidden; box-shadow: 0 24px 60px rgba(0, 0, 0, .6); }
+.login-card { border-top: 1px solid var(--line) !important; }
+.discord-btn { border-radius: 10px !important; box-shadow: 0 10px 26px rgba(88, 101, 242, .3); transition: transform .15s, filter .15s; }
+.discord-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.soon-box h2 { color: var(--gold-2) !important; letter-spacing: 3px; }
+
+/* ---------- Interní hlavička ---------- */
+.rank-tag { color: var(--gold-2) !important; }
+.logout-btn-header { border-radius: 9px !important; }
+
+@media (max-width: 640px) {
+    .page-title h2, .hero-title h2 { font-size: 1.5rem !important; }
+}
