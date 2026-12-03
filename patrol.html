@@ -280,8 +280,8 @@
                 </div>
             </div>
             <form id="patrolForm">
-                
-                <div class="section-heading">Zasahující Trooper & Posádka</div>
+
+                <div class="section-heading">Zasahující Trooper &amp; Posádka</div>
                 <div class="form-row">
                     <div class="form-group">
                         <label for="trooperJmeno">Jméno a příjmení Troopera:</label>
@@ -293,19 +293,7 @@
                     </div>
                 </div>
 
-                <div class="section-heading">Časové Rozmezí Patroly</div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label for="casOd">Od (Začátek):</label>
-                        <input type="text" id="casOd" required placeholder="např. 18:00">
-                    </div>
-                    <div class="form-group">
-                        <label for="casDo">Do (Konec):</label>
-                        <input type="text" id="casDo" required placeholder="např. 20:30">
-                    </div>
-                </div>
-
-                <div class="section-heading">Služební Vozidlo & Stav</div>
+                <div class="section-heading">Služební Vozidlo &amp; Stav</div>
                 <div class="form-row">
                     <div class="form-group">
                         <label for="vozidlo">Typ vozidla:</label>
@@ -316,22 +304,48 @@
                         <input type="text" id="spz" required placeholder="např. 49XYZ123">
                     </div>
                 </div>
-
                 <div class="form-row">
                     <div class="form-group">
                         <label for="fotoPred">Foto PŘED patrolou (URL adresa):</label>
                         <input type="text" id="fotoPred" required placeholder="https://imgur.com/...">
                     </div>
                     <div class="form-group">
-                        <label for="fotoPo">Foto PO patrole (URL adresa):</label>
+                        <label for="fotoPo">Foto PO patrole (URL adresa — vyplní se před ukončením):</label>
                         <input type="text" id="fotoPo" required placeholder="https://imgur.com/...">
                     </div>
                 </div>
 
-                <div class="section-heading">Průběh a Popis Patroly</div>
+                <div class="section-heading">Čas Patroly (měří se automaticky)</div>
+                <div class="patrol-clock" id="clockBox">
+                    <div class="pc-state" id="pcState">Patrola nezahájena</div>
+                    <div class="pc-time" id="pcTime">00:00:00</div>
+                    <div class="pc-meta">
+                        <span>Začátek: <b id="pcStart">—</b></span>
+                        <span>Konec: <b id="pcEnd">—</b></span>
+                    </div>
+                </div>
+                <button type="button" class="btn-start" id="btnStart">Zahájit patrolu</button>
+
+                <div class="section-heading">Deník Patroly (časová osa)</div>
+                <p style="font-size:.86rem; color:#5b6577; margin-bottom:.6rem;">Během patroly si zapisujte dění. Ke každému záznamu se automaticky přidá čas.</p>
+                <div class="log-add">
+                    <input type="text" id="logText" placeholder="např. Dopravní kontrola, Vinewood Blvd, překročení rychlosti" disabled>
+                    <button type="button" class="btn-add" id="btnAdd" disabled>Přidat záznam</button>
+                </div>
+                <div class="chips" id="chips">
+                    <button type="button" class="chip" data-t="Dopravní kontrola (10-11)" disabled>Dopravní kontrola</button>
+                    <button type="button" class="chip" data-t="Zatčení" disabled>Zatčení</button>
+                    <button type="button" class="chip" data-t="Pronásledování (10-80)" disabled>Pronásledování</button>
+                    <button type="button" class="chip" data-t="Dopravní nehoda (10-50)" disabled>Dopravní nehoda</button>
+                    <button type="button" class="chip" data-t="Přestávka (10-5)" disabled>Přestávka</button>
+                    <button type="button" class="chip" data-t="Pokračování v patrole (10-98)" disabled>Pokračování</button>
+                </div>
+                <div class="log-list" id="logList"><div class="log-empty">Zatím žádné záznamy. Zahajte patrolu.</div></div>
+
+                <div class="section-heading">Závěrečné Shrnutí Patroly</div>
                 <div class="form-group">
-                    <label for="popisUdalosti">Co se stalo / Popis akcí:</label>
-                    <textarea id="popisUdalosti" required placeholder="Popište klíčové momenty, řešené přestupky, nehody nebo zásahy během patroly..."></textarea>
+                    <label for="popisUdalosti">Co se stalo / Shrnutí (vyplní se před ukončením):</label>
+                    <textarea id="popisUdalosti" required placeholder="Shrňte klíčové momenty, řešené přestupky, nehody nebo zásahy během patroly..."></textarea>
                 </div>
 
                 <div class="cert-box">
@@ -339,8 +353,8 @@
                     Odesláním tohoto formuláře potvrzuji, že všechny uvedené údaje jsou pravdivé a úplné. Falšování nebo zkreslení služebního záznamu podléhá vnitřnímu šetření a disciplinárnímu řízení.
                 </div>
 
-                <button type="submit" class="submit-btn">Odeslat Zápis Patroly</button>
-                <div id="status-message"></div>
+                <button type="submit" class="submit-btn btn-end" id="btnEnd" disabled>Ukončit patrolu a odeslat zápis</button>
+                <div id="status-message" class="status-msg"></div>
 
             </form>
         </div>
@@ -353,32 +367,118 @@
     <script src="sasp-embed.js"></script>
     <script>
         const WEBHOOK_URL = "https://discord.com/api/webhooks/1566248004598628495/33SAtrwWHBRbEIqK3S94TgUHB4H39jZULX6so1rBry6Fx-qNO1dQaPqynCsrFA4k2BiC";
+        const KEY = 'sasp_patrol_v1';
+        const $ = id => document.getElementById(id);
+        const FIELDS = ['trooperJmeno', 'posadka', 'vozidlo', 'spz', 'fotoPred', 'fotoPo', 'popisUdalosti'];
+        const LOCKED = ['trooperJmeno', 'posadka', 'vozidlo', 'spz', 'fotoPred'];
+        let state = null;   // { start: ms, log: [{ t: ms, text }] }
+        let timer = null;
 
-        document.getElementById('patrolForm').addEventListener('submit', function(e) {
+        const pad = n => String(n).padStart(2, '0');
+        const fmtClock = ms => { const s = Math.max(0, Math.floor(ms / 1000)); return pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60); };
+        const fmtTime = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()) + ':' + pad(d.getSeconds()); };
+        const fmtDateTime = ms => { const d = new Date(ms); return pad(d.getDate()) + '.' + pad(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + fmtTime(ms); };
+        const fmtDur = ms => { const s = Math.floor(ms / 1000); return Math.floor(s / 3600) + ' h ' + pad(Math.floor(s % 3600 / 60)) + ' min ' + pad(s % 60) + ' s'; };
+        const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+        // ---- uložení rozpracované patroly (přežije obnovení stránky) ----
+        function save() {
+            try {
+                const f = {}; FIELDS.forEach(id => f[id] = $(id).value);
+                localStorage.setItem(KEY, JSON.stringify({ state: state, fields: f }));
+            } catch (e) {}
+        }
+        function loadSaved() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+        function clearSaved() { try { localStorage.removeItem(KEY); } catch (e) {} }
+
+        // ---- vykreslení ----
+        function renderLog() {
+            const box = $('logList');
+            if (!state || !state.log.length) { box.innerHTML = '<div class="log-empty">Zatím žádné záznamy. Zahajte patrolu.</div>'; return; }
+            box.innerHTML = state.log.map(e => '<div class="log-row"><time>' + fmtTime(e.t) + '</time><span>' + esc(e.text) + '</span></div>').join('');
+            box.scrollTop = box.scrollHeight;
+        }
+        function tick() { if (state) $('pcTime').textContent = fmtClock(Date.now() - state.start); }
+        function setRunning(on) {
+            $('clockBox').classList.toggle('running', on);
+            $('pcState').textContent = on ? 'Patrola probíhá' : 'Patrola nezahájena';
+            $('btnStart').disabled = on;
+            $('btnEnd').disabled = !on;
+            $('btnAdd').disabled = !on;
+            $('logText').disabled = !on;
+            document.querySelectorAll('.chip').forEach(c => c.disabled = !on);
+            LOCKED.forEach(id => $(id).readOnly = on);
+            clearInterval(timer);
+            if (on) {
+                $('pcStart').textContent = fmtDateTime(state.start);
+                $('pcEnd').textContent = '—';
+                tick(); timer = setInterval(tick, 1000);
+            } else {
+                $('pcTime').textContent = '00:00:00';
+                $('pcStart').textContent = '—';
+                $('pcEnd').textContent = '—';
+            }
+            renderLog();
+        }
+        function showStatus(ok, text) {
+            const el = $('status-message');
+            el.className = 'status-msg ' + (ok ? 'status-success' : 'status-error');
+            el.textContent = text; el.style.display = 'block';
+        }
+
+        // ---- zahájení patroly ----
+        $('btnStart').addEventListener('click', function () {
+            for (const id of ['trooperJmeno', 'vozidlo', 'spz', 'fotoPred']) {
+                if (!$(id).reportValidity()) return;
+            }
+            state = { start: Date.now(), log: [{ t: Date.now(), text: 'Zahájení patroly (10-41)' }] };
+            $('status-message').style.display = 'none';
+            setRunning(true); save();
+        });
+
+        // ---- deník ----
+        function addEntry(text) {
+            text = (text || '').trim();
+            if (!state || !text) return;
+            state.log.push({ t: Date.now(), text: text });
+            renderLog(); save();
+        }
+        $('btnAdd').addEventListener('click', () => { addEntry($('logText').value); $('logText').value = ''; $('logText').focus(); });
+        $('logText').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('btnAdd').click(); } });
+        document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => addEntry(c.dataset.t)));
+        FIELDS.forEach(id => $(id).addEventListener('input', save));
+
+        // ---- ukončení a odeslání ----
+        function logFields(log) {
+            const lines = log.map(e => '`' + fmtTime(e.t) + '` ' + SASP.cut(e.text, 180));
+            const out = []; let cur = '', used = 0;
+            for (const line of lines) {
+                if ((cur + line).length > 980) {
+                    if (out.length >= 3) break;
+                    out.push(cur); cur = '';
+                }
+                cur += (cur ? '\n' : '') + line; used++;
+            }
+            if (cur && out.length < 4) out.push(cur);
+            const rest = lines.length - used;
+            if (rest > 0) out[out.length - 1] += '\n… + ' + rest + ' dalších záznamů';
+            return out.map((v, i) => ({ name: 'DENÍK PATROLY — ČASOVÁ OSA' + (out.length > 1 ? ' (' + (i + 1) + '/' + out.length + ')' : ''), value: v, inline: false }));
+        }
+
+        $('patrolForm').addEventListener('submit', function (e) {
             e.preventDefault();
+            if (!state) return;
 
-            const btn = document.querySelector('.submit-btn');
-            const statusMsg = document.getElementById('status-message');
-            
-            btn.disabled = true;
-            btn.textContent = "Odesílám zápis...";
-            statusMsg.style.color = "#8b949e";
-            statusMsg.textContent = "Probíhá odesílání hlášení na server...";
-
-            const data = {
-                trooperJmeno: document.getElementById('trooperJmeno').value,
-                posadka: document.getElementById('posadka').value || "Nikdo / Solo",
-                casOd: document.getElementById('casOd').value,
-                casDo: document.getElementById('casDo').value,
-                vozidlo: document.getElementById('vozidlo').value,
-                spz: document.getElementById('spz').value,
-                fotoPred: document.getElementById('fotoPred').value || "Neuvedeno",
-                fotoPo: document.getElementById('fotoPo').value || "Neuvedeno",
-                popisUdalosti: document.getElementById('popisUdalosti').value
-            };
-
+            const btn = $('btnEnd');
+            const endMs = Date.now();
+            const log = state.log.concat([{ t: endMs, text: 'Ukončení patroly (10-42)' }]);
+            const v = id => $(id).value;
             const no = SASP.docNo("PR");
-            const discordPayload = {
+
+            btn.disabled = true; btn.textContent = 'Odesílám zápis...';
+            showStatus(true, 'Probíhá odesílání hlášení na server...');
+
+            const payload = {
                 username: "SASP Patrol Records",
                 avatar_url: SASP.logo,
                 embeds: [SASP.embed({
@@ -386,41 +486,43 @@
                     form: "SASP-PR-01 — Zápis hlídkové služby (Patrol Report)",
                     title: "ZÁPIS HLÍDKOVÉ SLUŽBY",
                     fields: [
-                        { name: "SEKCE A — POSÁDKA", value: `**Trooper:** ${SASP.cut(data.trooperJmeno)}\n**Spolujezdec:** ${SASP.cut(data.posadka)}`, inline: true },
-                        { name: "SEKCE B — ČAS PATROLY", value: `**Od:** ${SASP.cut(data.casOd)}\n**Do:** ${SASP.cut(data.casDo)}`, inline: true },
-                        { name: "SEKCE C — VOZIDLO", value: `**Typ:** ${SASP.cut(data.vozidlo)}\n**SPZ:** ${SASP.cut(data.spz)}`, inline: true },
-                        { name: "STAV VOZIDLA (FOTODOKUMENTACE)", value: `**Před patrolou:** ${SASP.cut(data.fotoPred)}\n**Po patrole:** ${SASP.cut(data.fotoPo)}`, inline: false },
-                        { name: "SEKCE D — PRŮBĚH A POPIS PATROLY", value: SASP.cut(data.popisUdalosti), inline: false }
-                    ]
+                        { name: "SEKCE A — POSÁDKA", value: '**Trooper:** ' + SASP.cut(v('trooperJmeno')) + '\n**Spolujezdec:** ' + SASP.cut(v('posadka') || 'Nikdo / Solo'), inline: true },
+                        { name: "SEKCE B — VOZIDLO", value: '**Typ:** ' + SASP.cut(v('vozidlo')) + '\n**SPZ:** ' + SASP.cut(v('spz')), inline: true },
+                        { name: "SEKCE C — ČAS PATROLY", value: '**Začátek:** ' + fmtDateTime(state.start) + '\n**Konec:** ' + fmtDateTime(endMs) + '\n**Doba služby:** ' + fmtDur(endMs - state.start), inline: false },
+                        { name: "STAV VOZIDLA (FOTODOKUMENTACE)", value: '**Před patrolou:** ' + SASP.cut(v('fotoPred')) + '\n**Po patrole:** ' + SASP.cut(v('fotoPo')), inline: false }
+                    ].concat(logFields(log)).concat([
+                        { name: "ZÁVĚREČNÉ SHRNUTÍ PATROLY", value: SASP.cut(v('popisUdalosti')), inline: false }
+                    ])
                 })]
             };
 
             fetch(WEBHOOK_URL, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify(discordPayload)
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
             })
             .then(response => {
-                if (response.ok) {
-                    statusMsg.style.color = "#3fb950";
-                    statusMsg.textContent = "✅ Zápis patroly byl úspěšně odeslán na dispečink!";
-                    document.getElementById('patrolForm').reset();
-                } else {
-                    throw new Error('Chyba při odesílání na Discord.');
-                }
+                if (!response.ok) throw new Error('Chyba při odesílání na Discord.');
+                clearSaved(); state = null;
+                $('patrolForm').reset();
+                setRunning(false);
+                showStatus(true, 'Patrola ukončena. Zápis byl odeslán (' + no + ').');
+                btn.textContent = 'Ukončit patrolu a odeslat zápis'; btn.disabled = true;
             })
             .catch(error => {
-                statusMsg.style.color = "#f85149";
-                statusMsg.textContent = "❌ Nastala chyba při odesílání. Zkuste to prosím znovu.";
                 console.error(error);
-            })
-            .finally(() => {
-                btn.disabled = false;
-                btn.textContent = "Odeslat Zápis Patroly";
+                showStatus(false, 'Nastala chyba při odesílání. Patrola stále běží, zkuste to prosím znovu.');
+                btn.textContent = 'Ukončit patrolu a odeslat zápis'; btn.disabled = false;
             });
         });
+
+        // ---- obnovení rozpracované patroly ----
+        (function () {
+            const saved = loadSaved();
+            if (!saved) return;
+            FIELDS.forEach(id => { if (saved.fields && saved.fields[id] != null) $(id).value = saved.fields[id]; });
+            if (saved.state && saved.state.start) { state = saved.state; setRunning(true); }
+        })();
     </script>
 
 
