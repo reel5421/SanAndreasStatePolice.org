@@ -362,6 +362,7 @@
         <p>&copy; 2026 San Andreas State Police — Internal Affairs Division.</p>
     </footer>
 
+    <script src="sasp-embed.js"></script>
     <script>
         // Webhook pro stížnosti
         const COMPLAINT_WEBHOOK_URL = "https://discord.com/api/webhooks/1565714664183177287/nV1fiazMt_BA1hvoF3CARBLFSw7-S1twmZkJdLTco8OMEWcrVjEVJnsXX3F3Zn0C6wpX";
@@ -378,28 +379,23 @@
 
             const statusMsg = document.getElementById('statusMsg');
 
-            // Sestavení Discord Embed zprávy pro stížnosti (výrazná výstražná barva, např. červená/oranžová)
+            const no = SASP.docNo("IA");
             const embedData = {
                 username: "SASP Internal Affairs",
-                avatar_url: "https://raw.githubusercontent.com/reel5421/SanAndreasStatePolice/main/logo.png",
-                embeds: [
-                    {
-                        title: "🚨 NOVÁ FORMÁLNÍ STÍŽNOST NA PŘÍSLUŠNÍKA",
-                        color: 15158332, // Výrazná červená (#e74c3c)
-                        fields: [
-                            { name: "👮 Obviněný Příslušník", value: `**Jméno:** ${officerName}\n**Badge:** ${badgeNumber}`, inline: true },
-                            { name: "👤 Nahlašovatel", value: `**Jméno:** ${complainantName}\n**Kontakt:** ${complainantContact}`, inline: true },
-                            { name: "📝 Popis Situace", value: situation, inline: false },
-                            { name: "📎 Důkazy", value: evidence, inline: false },
-                            { name: "⚠️ Právní doložka", value: "Stěžovatel byl poučen o **California Penal Code § 148.5** (trestnost křivého obvinění). Hlášení podáno pod hrozbou trestního stíhání.", inline: false }
-                        ],
-                        footer: {
-                            text: "San Andreas State Police — Oddělení vnitřních záležitostí (IA)",
-                            icon_url: "https://raw.githubusercontent.com/reel5421/SanAndreasStatePolice/main/logo.png"
-                        },
-                        timestamp: new Date().toISOString()
-                    }
-                ]
+                avatar_url: SASP.logo,
+                embeds: [SASP.embed({
+                    no: no,
+                    form: "SASP-IA-04 — Formální stížnost (Internal Affairs)",
+                    title: "FORMÁLNÍ STÍŽNOST NA PŘÍSLUŠNÍKA",
+                    color: SASP.RED,
+                    fields: [
+                        { name: "SEKCE A — OBVINĚNÝ PŘÍSLUŠNÍK", value: `**Jméno:** ${SASP.cut(officerName)}\n**Badge:** ${SASP.cut(badgeNumber)}`, inline: true },
+                        { name: "STĚŽOVATEL", value: `**Jméno:** ${SASP.cut(complainantName)}\n**Kontakt:** ${SASP.cut(complainantContact)}`, inline: true },
+                        { name: "SEKCE B — POPIS INCIDENTU", value: SASP.cut(situation), inline: false },
+                        { name: "DŮKAZY", value: SASP.cut(evidence), inline: false },
+                        { name: "PRÁVNÍ DOLOŽKA", value: "Stěžovatel byl poučen o **California Penal Code § 148.5** (trestnost křivého obvinění). Hlášení podáno pod hrozbou trestního stíhání.", inline: false }
+                    ]
+                })]
             };
 
             try {

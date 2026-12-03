@@ -380,6 +380,7 @@
         <p>&copy; 2026 San Andreas State Police.</p>
     </footer>
 
+    <script src="sasp-embed.js"></script>
     <script>
         // Nastavený Discord Webhook napevno
         const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1565556241919377529/HcCxyQfrtqbtXSFWzwF9axGueateFFOlsKAUQWm9hoYgocdxhbmJPiPKkafIZs2AjA7s";
@@ -412,30 +413,24 @@
 
             const statusMsg = document.getElementById('statusMsg');
 
-            // Vytvoření Discord Embed zprávy
+            const no = SASP.docNo("BK");
             const embedData = {
                 username: "SASP Booking System",
-                avatar_url: "https://raw.githubusercontent.com/reel5421/SanAndreasStatePolice/main/logo.png",
-                embeds: [
-                    {
-                        title: "🚨 NOVÝ BOOKING REPORT — SASP",
-                        color: 12948263, // Zlatá barva (#c59b27)
-                        fields: [
-                            { name: "👤 Zadržený", value: `**Jméno:** ${suspectName}\n**DoB:** ${suspectDob}`, inline: true },
-                            { name: "👮 Zatýkající Příslušník", value: officerName, inline: true },
-                            { name: "⚖️ Trest & Pokuta", value: `**Pokuta:** $${Number(fineAmount).toLocaleString()}\n**Trest:** ${jailTime} měsíců`, inline: true },
-                            { name: "📜 Obvinění", value: charges, inline: false },
-                            { name: "📝 Popis Situace", value: situation, inline: false },
-                            { name: "📦 Zabavené Předměty & Poznámky", value: notes, inline: false }
-                        ],
-                        image: photoUrl ? { url: photoUrl } : null,
-                        footer: {
-                            text: "San Andreas State Police — Interní Evidence",
-                            icon_url: "https://raw.githubusercontent.com/reel5421/SanAndreasStatePolice/main/logo.png"
-                        },
-                        timestamp: new Date().toISOString()
-                    }
-                ]
+                avatar_url: SASP.logo,
+                embeds: [SASP.embed({
+                    no: no,
+                    form: "SASP-BK-02 — Zápis o zadržení (Booking Report)",
+                    title: "ZÁPIS O ZADRŽENÍ",
+                    image: photoUrl,
+                    fields: [
+                        { name: "SEKCE A — ZADRŽENÁ OSOBA", value: `**Jméno:** ${SASP.cut(suspectName)}\n**DoB:** ${SASP.cut(suspectDob)}`, inline: true },
+                        { name: "ZATÝKAJÍCÍ PŘÍSLUŠNÍK", value: SASP.cut(officerName), inline: true },
+                        { name: "DISPOZICE", value: `**Pokuta:** $${Number(fineAmount).toLocaleString()}\n**Trest:** ${SASP.cut(jailTime)} měsíců`, inline: true },
+                        { name: "SEKCE B — OBVINĚNÍ", value: SASP.cut(charges), inline: false },
+                        { name: "POPIS SITUACE", value: SASP.cut(situation), inline: false },
+                        { name: "ZAJIŠTĚNÉ VĚCI A POZNÁMKY", value: SASP.cut(notes), inline: false }
+                    ]
+                })]
             };
 
             try {

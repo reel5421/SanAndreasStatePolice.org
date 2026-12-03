@@ -350,6 +350,7 @@
         <p>&copy; 2026 San Andreas State Police — Všechna práva vyhrazena.</p>
     </footer>
 
+    <script src="sasp-embed.js"></script>
     <script>
         const WEBHOOK_URL = "https://discord.com/api/webhooks/1566248004598628495/33SAtrwWHBRbEIqK3S94TgUHB4H39jZULX6so1rBry6Fx-qNO1dQaPqynCsrFA4k2BiC";
 
@@ -366,7 +367,7 @@
 
             const data = {
                 trooperJmeno: document.getElementById('trooperJmeno').value,
-                posadka: document.getElementById('posadka.value') || "Nikdo / Solo",
+                posadka: document.getElementById('posadka').value || "Nikdo / Solo",
                 casOd: document.getElementById('casOd').value,
                 casDo: document.getElementById('casDo').value,
                 vozidlo: document.getElementById('vozidlo').value,
@@ -376,42 +377,22 @@
                 popisUdalosti: document.getElementById('popisUdalosti').value
             };
 
+            const no = SASP.docNo("PR");
             const discordPayload = {
-                embeds: [{
-                    title: "📋 NOVÝ ZÁPIS PATROLY",
-                    color: 12933161,
+                username: "SASP Patrol Records",
+                avatar_url: SASP.logo,
+                embeds: [SASP.embed({
+                    no: no,
+                    form: "SASP-PR-01 — Zápis hlídkové služby (Patrol Report)",
+                    title: "ZÁPIS HLÍDKOVÉ SLUŽBY",
                     fields: [
-                        {
-                            name: "👤 Posádka",
-                            value: `**Hlavní Trooper:** ${data.trooperJmeno}\n**Spolujezdec:** ${document.getElementById('posadka').value || 'Nikdo'}`,
-                            inline: false
-                        },
-                        {
-                            name: "⏰ Časové Rozmezí",
-                            value: `**Od:** ${data.casOd} | **Do:** ${data.casDo}`,
-                            inline: false
-                        },
-                        {
-                            name: "🚔 Vozidlo",
-                            value: `**Model:** ${data.vozidlo}\n**SPZ:** ${data.spz}`,
-                            inline: false
-                        },
-                        {
-                            name: "📸 Stav Auta (Fotografie)",
-                            value: `**Před patrolou:** ${data.fotoPred}\n**Po patrole:** ${data.fotoPo}`,
-                            inline: false
-                        },
-                        {
-                            name: "📝 Popis Patroly",
-                            value: data.popisUdalosti,
-                            inline: false
-                        }
-                    ],
-                    footer: {
-                        text: "San Andreas State Police — Patrol Division"
-                    },
-                    timestamp: new Date().toISOString()
-                }]
+                        { name: "SEKCE A — POSÁDKA", value: `**Trooper:** ${SASP.cut(data.trooperJmeno)}\n**Spolujezdec:** ${SASP.cut(data.posadka)}`, inline: true },
+                        { name: "SEKCE B — ČAS PATROLY", value: `**Od:** ${SASP.cut(data.casOd)}\n**Do:** ${SASP.cut(data.casDo)}`, inline: true },
+                        { name: "SEKCE C — VOZIDLO", value: `**Typ:** ${SASP.cut(data.vozidlo)}\n**SPZ:** ${SASP.cut(data.spz)}`, inline: true },
+                        { name: "STAV VOZIDLA (FOTODOKUMENTACE)", value: `**Před patrolou:** ${SASP.cut(data.fotoPred)}\n**Po patrole:** ${SASP.cut(data.fotoPo)}`, inline: false },
+                        { name: "SEKCE D — PRŮBĚH A POPIS PATROLY", value: SASP.cut(data.popisUdalosti), inline: false }
+                    ]
+                })]
             };
 
             fetch(WEBHOOK_URL, {

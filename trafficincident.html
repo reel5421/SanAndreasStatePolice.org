@@ -376,6 +376,7 @@
         <p>&copy; 2026 San Andreas State Police — Všechna práva vyhrazena.</p>
     </footer>
 
+    <script src="sasp-embed.js"></script>
     <script>
         const WEBHOOK_URL = "https://discord.com/api/webhooks/1565861819573211136/tK1jA-dyMM1dbXOjgrROcXvcAvb8Xdh8LMXwtD3GMUNb8hQ15zzpnVl4QusqFqS3gzZF";
 
@@ -407,32 +408,23 @@
             };
 
             // Vytvoření Discord Embed zprávy
+            const no = SASP.docNo("TC");
             const discordPayload = {
-                embeds: [{
-                    title: "🚨 NOVÝ TRAFFIC INCIDENT REPORT",
-                    color: 12933161, // Zlatá/žlutá barva pro SASP
+                username: "SASP Traffic Records",
+                avatar_url: SASP.logo,
+                embeds: [SASP.embed({
+                    no: no,
+                    form: "SASP-TC-03 — Traffic Incident & Citation Report",
+                    title: "ZÁZNAM O DOPRAVNÍM PŘESTUPKU",
                     fields: [
-                        {
-                            name: "👤 Informace o Pachateli",
-                            value: `**Jméno:** ${data.pachatelJmeno} ${data.pachatelPrijmeni}\n**Datum Narození:** ${data.pachatelDob}`,
-                            inline: false
-                        },
-                        {
-                            name: "📜 Přestupek & Trest",
-                            value: `**Obvinění:** ${data.obvineni}\n**Pokuta:** $${data.pokuta}\n**Pobyt ve vězení:** ${data.casVeVezeni} minut\n**Souhlas / Podpis pachatele:** ${data.podpisPachatele}`,
-                            inline: false
-                        },
-                        {
-                            name: "🛡️ Záznam Troopera & Důkazy",
-                            value: `**Zasahující Trooper:** ${data.trooperJmeno} (${data.trooperPrijmeni})\n**Datum a čas:** ${data.datumCasUdalosti}\n**Důkazy:** ${data.dugazy}\n**Podpis Troopera:** ${data.podpisTroopera}`,
-                            inline: false
-                        }
-                    ],
-                    footer: {
-                        text: "San Andreas State Police — Traffic Division Database"
-                    },
-                    timestamp: new Date().toISOString()
-                }]
+                        { name: "SEKCE A — PACHATEL", value: `**Jméno:** ${SASP.cut(data.pachatelJmeno + " " + data.pachatelPrijmeni)}\n**Datum narození:** ${SASP.cut(data.pachatelDob)}`, inline: true },
+                        { name: "SEKCE B — SANKCE", value: `**Pokuta:** $${SASP.cut(data.pokuta)}\n**Vězení:** ${SASP.cut(data.casVeVezeni)} min`, inline: true },
+                        { name: "OBVINĚNÍ (PŘESTUPEK)", value: SASP.cut(data.obvineni), inline: false },
+                        { name: "SEKCE C — ZASAHUJÍCÍ TROOPER", value: `**Trooper:** ${SASP.cut(data.trooperJmeno)}\n**Služební číslo / hodnost:** ${SASP.cut(data.trooperPrijmeni)}\n**Datum a čas incidentu:** ${SASP.cut(data.datumCasUdalosti)}`, inline: false },
+                        { name: "DŮKAZY", value: SASP.cut(data.dugazy), inline: false },
+                        { name: "PODPISY", value: `**Pachatel (souhlas s pokutou):** ${SASP.cut(data.podpisPachatele)}\n**Trooper:** ${SASP.cut(data.podpisTroopera)}`, inline: false }
+                    ]
+                })]
             };
 
             // Odeslání na Discord Webhook
