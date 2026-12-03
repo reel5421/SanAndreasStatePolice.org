@@ -282,14 +282,35 @@
         </div>
 
         <div class="form-card">
+            <div class="letterhead">
+                <div class="lh-official">Pouze pro služební použití — Official Use Only</div>
+                <div class="lh-top">
+                    <img src="logo.png" alt="SASP">
+                    <div class="lh-agency">
+                        <div class="lh-state">State of San Andreas</div>
+                        <div class="lh-name">San Andreas State Police</div>
+                        <div class="lh-motto">Oběť — Čest — Služba</div>
+                    </div>
+                    <div class="lh-meta">
+                        <strong>SASP-IA-04</strong>
+                        Formulář SASP<br>
+                        Vyhotoveno: <span class="docdate">—</span>
+                    </div>
+                </div>
+                <div class="lh-title">
+                    <h2>Formální stížnost (Internal Affairs)</h2>
+                    <p>Hlášení nepatřičného chování příslušníků SASP — Vnitřní záležitosti</p>
+                </div>
+            </div>
             <!-- Právní poučení / Upozornění -->
             <div class="warning-box">
-                <strong>⚠️ PRÁVNÍ UPOZORNĚNÍ A POUČENÍ:</strong> 
+                <strong>️ PRÁVNÍ UPOZORNĚNÍ A POUČENÍ:</strong> 
                 Podáním tohoto formuláře prohlašujete, že všechny uváděné informace jsou pravdivé a odpovídají skutečnosti. 
                 Podle <strong>California Penal Code § 148.5 (PC)</strong> je podání lživého trestního oznámení, křivé obvinění příslušníka složek činných v trestním řízení nebo úmyslné uvádění nepravdivých informací v úředním hlášení považováno za <strong>trestný čin (Misdemeanor / Felony)</strong>. Osoby, které úmyslně uvedou nepravdivé informace za účelem poškození dobrého jména příslušníka nebo maření spravedlnosti, budou stíhány podle platných zákonů státu Kalifornie.
             </div>
 
             <form id="complaintForm">
+                <div class="section-heading">Identifikace příslušníka a stěžovatele</div>
                 <div class="form-grid">
                     <!-- Údaje o obviněném trooperovi -->
                     <div class="form-group">
@@ -314,6 +335,8 @@
                     </div>
                 </div>
 
+                <div class="section-heading">Popis incidentu a důkazy</div>
+
                 <!-- Popis situace -->
                 <div class="form-group full-width" style="margin-bottom: 1.5rem;">
                     <label for="situation">Popis Situace (Detailní průběh incidentu):</label>
@@ -327,7 +350,7 @@
                 </div>
 
                 <button type="submit" class="btn-submit">
-                    ⚖️ Odeslat Formální Stížnost na Vnitřní Záležitosti
+                    ️ Odeslat Formální Stížnost na Vnitřní Záležitosti
                 </button>
             </form>
 
@@ -402,6 +425,14 @@
         });
     </script>
 
+
+    <script>
+        // Datum vyhotovení v hlavičce dokumentu
+        (function () {
+            var d = new Date().toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            document.querySelectorAll('.docdate').forEach(function (el) { el.textContent = d; });
+        })();
+    </script>
 </body>
 </html>
 

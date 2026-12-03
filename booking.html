@@ -277,7 +277,29 @@
         </div>
 
         <div class="form-card">
+            <div class="letterhead">
+                <div class="lh-official">Pouze pro služební použití — Official Use Only</div>
+                <div class="lh-top">
+                    <img src="logo.png" alt="SASP">
+                    <div class="lh-agency">
+                        <div class="lh-state">State of San Andreas</div>
+                        <div class="lh-name">San Andreas State Police</div>
+                        <div class="lh-motto">Oběť — Čest — Služba</div>
+                    </div>
+                    <div class="lh-meta">
+                        <strong>SASP-BK-02</strong>
+                        Formulář SASP<br>
+                        Vyhotoveno: <span class="docdate">—</span>
+                    </div>
+                </div>
+                <div class="lh-title">
+                    <h2>Zápis o zadržení (Booking Report)</h2>
+                    <p>Protokol o zatčení pro záznam do databáze SASP</p>
+                </div>
+            </div>
             <form id="bookingForm">
+
+                <div class="section-heading">Údaje o zadržené osobě a zatýkajícím</div>
 
                 <div class="form-grid">
                     <!-- Údaje o podezřelém -->
@@ -318,6 +340,8 @@
                     <img id="imgPreview" class="img-preview" alt="Náhled fotky">
                 </div>
 
+                <div class="section-heading">Obvinění, popis události a zajištěné věci</div>
+
                 <!-- Obvinění -->
                 <div class="form-group full-width" style="margin-bottom: 1.5rem;">
                     <label for="charges">Obvinění (Paragrafy & Činy):</label>
@@ -336,8 +360,13 @@
                     <textarea id="notes" rows="2" placeholder="Zabavené nelegální předměty, zbraně, hotovost..."></textarea>
                 </div>
 
+                <div class="cert-box">
+                    <strong>Prohlášení příslušníka</strong>
+                    Odesláním tohoto formuláře potvrzuji, že všechny uvedené údaje jsou pravdivé a úplné. Falšování nebo zkreslení služebního záznamu podléhá vnitřnímu šetření a disciplinárnímu řízení.
+                </div>
+
                 <button type="submit" class="btn-submit">
-                    🚀 Odeslat Booking Report 
+                    Odeslat Booking Report 
                 </button>
 
             </form>
@@ -440,6 +469,14 @@
         });
     </script>
 
+
+    <script>
+        // Datum vyhotovení v hlavičce dokumentu
+        (function () {
+            var d = new Date().toLocaleDateString('cs-CZ', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            document.querySelectorAll('.docdate').forEach(function (el) { el.textContent = d; });
+        })();
+    </script>
 </body>
 </html>
 
