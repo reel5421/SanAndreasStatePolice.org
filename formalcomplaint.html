@@ -363,10 +363,11 @@
         <p>&copy; 2026 San Andreas State Police — Internal Affairs Division.</p>
     </footer>
 
+    <script src="config.js"></script>
     <script src="sasp-embed.js"></script>
     <script>
         // Webhook pro stížnosti
-        const COMPLAINT_WEBHOOK_URL = "https://discord.com/api/webhooks/1565714664183177287/nV1fiazMt_BA1hvoF3CARBLFSw7-S1twmZkJdLTco8OMEWcrVjEVJnsXX3F3Zn0C6wpX";
+        const COMPLAINT_WEBHOOK_URL = window.SASP_API + "/submit/complaint";
 
         document.getElementById('complaintForm').addEventListener('submit', async (e) => {
             e.preventDefault();

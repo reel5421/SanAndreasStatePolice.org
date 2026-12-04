@@ -1,0 +1,20 @@
+name = "sasp-forms"
+main = "index.js"
+compatibility_date = "2024-11-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://sanandreasstatepolice.org,https://www.sanandreasstatepolice.org"
+AVATAR_URL = "https://raw.githubusercontent.com/reel5421/SanAndreasStatePolice.org/main/logo.png"
+
+# Omezení počtu odeslání: 5 za 60 s na jednu IP a formulář (volitelné, ale doporučené)
+[[unsafe.bindings]]
+name = "RATE_LIMITER"
+type = "ratelimit"
+namespace_id = "1001"
+simple = { limit = 5, period = 60 }
+
+# Webhook adresy sem NEPIŠTE. Nastavují se jako secrets:
+#   npx wrangler secret put WEBHOOK_PATROL
+#   npx wrangler secret put WEBHOOK_BOOKING
+#   npx wrangler secret put WEBHOOK_TRAFFIC
+#   npx wrangler secret put WEBHOOK_COMPLAINT

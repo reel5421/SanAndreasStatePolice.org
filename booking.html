@@ -381,10 +381,11 @@
         <p>&copy; 2026 San Andreas State Police.</p>
     </footer>
 
+    <script src="config.js"></script>
     <script src="sasp-embed.js"></script>
     <script>
         // Nastavený Discord Webhook napevno
-        const DISCORD_WEBHOOK_URL = "https://discord.com/api/webhooks/1565556241919377529/HcCxyQfrtqbtXSFWzwF9axGueateFFOlsKAUQWm9hoYgocdxhbmJPiPKkafIZs2AjA7s";
+        const DISCORD_WEBHOOK_URL = window.SASP_API + "/submit/booking";
 
         // Náhled obrázku
         function previewImage(url) {
