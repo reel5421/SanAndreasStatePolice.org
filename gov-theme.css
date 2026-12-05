@@ -1,0 +1,193 @@
+/* SASP — vzhled ve stylu státního portálu (světlé pozadí, modrá, ploché prvky).
+   Mění pouze vzhled; obsah stránek zůstává stejný. Načítá se jako poslední. */
+:root {
+    --ink: #151c28; --ink-2: #3b4658; --muted: #5d6879;
+    --blue: #2362a2; --blue-d: #17406e; --navy: #0f2a4a; --blue-l: #e8f0f9;
+    --bg: #f3f5f8; --panel: #ffffff; --line: #d3dae4; --red: #c8102e;
+    --gold: #2362a2; --gold-2: #17406e; --text: #151c28;
+}
+html, body { background: var(--bg) !important; background-image: none !important; color: var(--ink) !important; }
+* { font-family: "Roboto", "Segoe UI", Arial, Helvetica, sans-serif !important; }
+body { font-size: 16px; line-height: 1.55; }
+a { color: var(--blue); }
+
+/* ---------- Hlavička ---------- */
+header, header[style] {
+    background: #fff !important; color: var(--ink) !important;
+    border: 0 !important; border-bottom: 1px solid var(--line) !important;
+    padding: 1rem 2rem !important; box-shadow: none !important; text-align: left !important;
+}
+header img { filter: none !important; max-height: 64px !important; }
+header .header-side { flex: 0 0 auto !important; }
+header .header-center { flex: 1 !important; text-align: left !important; padding-left: 1rem; }
+header h1, header h1[style] { color: var(--navy) !important; text-shadow: none !important; letter-spacing: .5px !important; font-size: 1.5rem !important; font-weight: 700 !important; }
+header p, header p[style] { color: var(--muted) !important; font-weight: 500 !important; letter-spacing: 0 !important; }
+header span, header strong { color: var(--ink) !important; }
+header > div > span[style*="background"] { background: var(--blue) !important; color: #fff !important; border: 0 !important; border-radius: 3px !important; }
+
+/* ---------- Navigace ---------- */
+nav, nav[style] {
+    background: #fff !important; backdrop-filter: none !important;
+    border: 0 !important; border-bottom: 3px solid var(--blue) !important;
+    box-shadow: none !important; padding: 0 1.5rem !important; gap: 0 !important;
+}
+nav a, nav a[style] {
+    color: var(--navy) !important; background: transparent !important;
+    border: 0 !important; border-bottom: 4px solid transparent !important; border-radius: 0 !important;
+    font-weight: 700 !important; padding: 1rem 1.1rem !important; text-transform: none !important; letter-spacing: 0 !important;
+    margin-bottom: -3px; box-shadow: none !important; transform: none !important;
+}
+nav a:hover, nav a.active { background: var(--blue-l) !important; color: var(--blue-d) !important; border-bottom-color: var(--blue) !important; }
+
+/* ---------- Patička ---------- */
+footer, footer[style] {
+    background: var(--navy) !important; color: #e4ebf5 !important; border: 0 !important;
+    border-top: 4px solid var(--blue) !important; letter-spacing: 0 !important;
+}
+footer p, footer a, footer span { color: #e4ebf5 !important; }
+
+/* ---------- Nadpisy stránek ---------- */
+.page-title, .hero-title { text-align: left !important; }
+.page-title h2, .hero-title h2 {
+    color: var(--navy) !important; font-weight: 700 !important; text-transform: none !important;
+    letter-spacing: 0 !important; font-size: 2rem !important; text-align: left !important;
+}
+.page-title h2::after, .hero-title h2::after {
+    content: ""; display: block; width: 72px; height: 4px; margin: .7rem 0 0; background: var(--blue); border-radius: 0;
+}
+.page-title p, .hero-title p { color: var(--ink-2) !important; text-align: left !important; }
+h1, h2, h3, h4 { color: var(--navy) !important; text-shadow: none !important; }
+p, li, td, dd, dt { color: var(--ink); }
+.muted, small { color: var(--muted) !important; }
+
+/* ---------- Karty a boxy ---------- */
+.card, .division-card, .leader-card, .contact-card, .sop-card, .media-section, .media-item,
+.timeline-content, .login-card, .soon-box, .table-container, .highlight-box, .form-card,
+.about-section, .about-hero, .mini-card, .fact, .alert-box, .law-item, .code-item, .section-group {
+    background: #fff !important; color: var(--ink) !important;
+    border: 1px solid var(--line) !important; border-top: 4px solid var(--blue) !important;
+    border-radius: 4px !important; box-shadow: none !important; transform: none !important;
+}
+.card::before, .login-card::before, .soon-box::before, .leader-card::before, .contact-card::before, .sop-card::before { display: none !important; }
+.card:hover, .leader-card:hover, .contact-card:hover, .division-card:hover {
+    transform: none !important; border-color: var(--blue) !important; box-shadow: 0 2px 10px rgba(15, 42, 74, .12) !important;
+}
+.division-card { border-left: 1px solid var(--line) !important; }
+.code-item, .law-item, .fact, .mini-card { border-top: 1px solid var(--line) !important; border-left: 4px solid var(--blue) !important; }
+.alert-box, .warning-box, .legal-warning { background: #fdf2f3 !important; border: 1px solid #e8b4bb !important; border-left: 5px solid var(--red) !important; color: #6b1420 !important; }
+.alert-box *, .warning-box *, .legal-warning * { color: #6b1420 !important; }
+.card h3, .card-header h3, .division-card h3, .contact-card h3, .sop-card h3, .media-section h3, .leader-name, .leader-card h3 { color: var(--navy) !important; letter-spacing: 0 !important; text-transform: none !important; }
+.card-description, .division-card p, .leader-desc, .leader-role, .leader-contact, .media-date, .timeline-content p { color: var(--ink-2) !important; }
+.card-header { border-bottom: 1px solid var(--line) !important; }
+.timeline::before, .timeline::after { background: var(--blue) !important; }
+.timeline-item::after, .timeline-item::before { background: #fff !important; border-color: var(--blue) !important; }
+.tag { background: var(--blue-l) !important; color: var(--blue-d) !important; border: 1px solid #b9cfe6 !important; border-radius: 3px !important; }
+.soon-badge { background: var(--blue-l) !important; color: var(--blue-d) !important; border: 1px solid #b9cfe6 !important; border-radius: 3px !important; }
+
+/* ---------- Tlačítka ---------- */
+.card-btn, .btn, .btn-submit, .submit-btn, .btn-nabor, .discord-btn, button.card-btn, a.card-btn {
+    background: var(--blue) !important; color: #fff !important; border: 1px solid var(--blue) !important;
+    border-radius: 3px !important; font-weight: 700 !important; letter-spacing: 0 !important; text-transform: none !important;
+    box-shadow: none !important; transform: none !important; text-decoration: none !important;
+}
+.card-btn:hover, .btn:hover, .btn-submit:hover, .submit-btn:hover, .btn-nabor:hover, .discord-btn:hover {
+    background: var(--blue-d) !important; border-color: var(--blue-d) !important; color: #fff !important; box-shadow: none !important; transform: none !important;
+}
+.btn-back, .btn-login {
+    background: #fff !important; color: var(--blue) !important; border: 1px solid var(--blue) !important;
+    border-radius: 3px !important; font-weight: 700 !important; box-shadow: none !important; transform: none !important;
+}
+.btn-back:hover, .btn-login:hover { background: var(--blue-l) !important; color: var(--blue-d) !important; border-color: var(--blue-d) !important; }
+.logout-btn-header { background: #fff !important; color: var(--red) !important; border: 1px solid var(--red) !important; border-radius: 3px !important; }
+
+/* ---------- Formuláře ---------- */
+label, .form-group label { color: var(--ink) !important; font-weight: 700 !important; }
+input, select, textarea, input[type], .search-box input {
+    background: #fff !important; color: var(--ink) !important; border: 1px solid #8794a8 !important;
+    border-radius: 3px !important; box-shadow: none !important;
+}
+input::placeholder, textarea::placeholder { color: #7b8698 !important; }
+input:focus, select:focus, textarea:focus { outline: 3px solid #9cc0e6 !important; outline-offset: 0 !important; border-color: var(--blue) !important; }
+.form-title, .section-heading { color: var(--navy) !important; border-color: var(--blue) !important; }
+.status-success, .status-msg.success { background: #eaf6ec !important; color: #14532d !important; border: 1px solid #a7d7b0 !important; }
+.status-error { background: #fdf2f3 !important; color: #7a1a24 !important; border: 1px solid #e8b4bb !important; }
+
+/* ---------- Tabulky ---------- */
+table { background: #fff !important; border-collapse: collapse !important; border: 1px solid var(--line) !important; }
+th { background: var(--navy) !important; color: #fff !important; border: 1px solid var(--navy) !important; text-transform: none !important; letter-spacing: 0 !important; }
+td { color: var(--ink) !important; border: 1px solid var(--line) !important; background: transparent !important; }
+tr:nth-child(even) td { background: #f5f8fc !important; }
+tr:hover td { background: var(--blue-l) !important; }
+.rank-tag { background: var(--blue-l) !important; color: var(--blue-d) !important; border: 1px solid #b9cfe6 !important; border-radius: 3px !important; }
+.badge-shift { border-radius: 3px !important; }
+
+/* ---------- Odznak přihlášeného ---------- */
+.sasp-user .nm { color: var(--navy) !important; }
+.sasp-user .rk { color: var(--blue-d) !important; background: var(--blue-l) !important; border: 1px solid #b9cfe6 !important; border-radius: 3px !important; }
+.sasp-user .rk.civ { color: var(--ink-2) !important; background: #eef1f5 !important; border-color: var(--line) !important; }
+.sasp-user .av { border: 2px solid var(--blue) !important; }
+.sasp-user .go { background: var(--blue) !important; color: #fff !important; border: 1px solid var(--blue) !important; border-radius: 3px !important; }
+.sasp-user .out { background: #fff !important; color: var(--red) !important; border: 1px solid var(--red) !important; border-radius: 3px !important; }
+.sasp-deny { background: #fdf2f3 !important; color: #7a1a24 !important; border: 1px solid #e8b4bb !important; border-left: 5px solid var(--red) !important; border-radius: 3px !important; }
+
+@media (max-width: 700px) {
+    header, header[style] { flex-wrap: wrap; gap: .6rem; padding: .8rem 1rem !important; }
+    nav a { padding: .7rem .7rem !important; }
+}
+.sasp-user span.av, header .sasp-user span.av { background: var(--blue) !important; color: #fff !important; }
+
+/* ---------- Formulářové záhlaví a sekce ---------- */
+.letterhead { background: var(--navy) !important; border-bottom: 4px solid var(--blue) !important; }
+.letterhead, .letterhead * { text-shadow: none !important; }
+.lh-official { background: var(--blue) !important; color: #fff !important; }
+.lh-title { background: var(--blue-d) !important; }
+.lh-title h2, .lh-name, .lh-meta strong { color: #fff !important; }
+.lh-state { color: #bcd3ee !important; }
+.section-heading, div.section-heading {
+    background: var(--blue-l) !important; color: var(--navy) !important;
+    border: 0 !important; border-left: 5px solid var(--blue) !important; border-radius: 0 !important;
+    letter-spacing: 0 !important; text-transform: none !important; font-weight: 700 !important;
+}
+.section-heading::before { color: var(--blue) !important; }
+.btn-start { background: var(--blue) !important; border: 1px solid var(--blue) !important; color: #fff !important; border-radius: 3px !important; }
+.btn-start:hover:not(:disabled) { background: var(--blue-d) !important; }
+.btn-end, .btn-add { border-radius: 3px !important; }
+
+/* ---------- SOP, roster, ostatní tmavé prvky ---------- */
+.doc-meta div { background: #fff !important; border: 1px solid var(--line) !important; border-top: 4px solid var(--blue) !important; border-radius: 4px !important; color: var(--ink-2) !important; }
+.doc-meta strong, .code-item strong, .law-item strong { color: var(--blue-d) !important; }
+.toc a { background: #fff !important; border: 1px solid var(--line) !important; border-left: 4px solid var(--blue) !important; border-radius: 3px !important; color: var(--navy) !important; }
+.toc a:hover { background: var(--blue-l) !important; border-color: var(--blue) !important; color: var(--blue-d) !important; }
+.toc a span, .sec-id { color: var(--blue) !important; }
+.chapter-no { background: var(--blue) !important; color: #fff !important; border-radius: 3px !important; }
+.sec { border-top: 1px dashed var(--line) !important; }
+.code-item, .law-item { color: var(--ink) !important; background: #fff !important; }
+.law-price { color: var(--red) !important; background: transparent !important; }
+.tag.proc { background: #e7f3ea !important; color: #14532d !important; border-color: #a7d7b0 !important; }
+.rank-table th { background: var(--navy) !important; color: #fff !important; }
+.rank-table td { border-bottom: 1px solid var(--line) !important; }
+thead th, th { background: var(--navy) !important; color: #fff !important; }
+tr.section-header td, .section-header td, td.section-header { background: var(--blue-d) !important; color: #fff !important; font-weight: 700 !important; border-left: 4px solid var(--blue) !important; }
+.badge-shift { background: var(--blue-l) !important; color: var(--blue-d) !important; border: 1px solid #b9cfe6 !important; }
+.insig-box { background: var(--navy) !important; border-radius: 3px !important; }
+ul, ol, li, li strong, li b, li em { color: var(--ink) !important; }
+.sop-card p, .sop-card strong, .sop-card em { color: var(--ink); }
+
+/* tmavé bloky si ponechávají světlý akcent */
+.patrol-clock, .letterhead { --gold: #e3bd4f; --gold-2: #f1d27a; }
+.patrol-clock { border-color: #5b8fc9 !important; }
+.btn-add { background: var(--blue) !important; border: 1px solid var(--blue) !important; color: #fff !important; }
+.btn-add:hover:not(:disabled) { background: var(--blue-d) !important; color: #fff !important; }
+.chip:hover:not(:disabled) { background: var(--blue-l) !important; border-color: var(--blue) !important; }
+.soon-box h2, .soon-box h3, .soon-box p, .soon-box strong, .soon-box span { color: var(--blue) !important; }
+
+/* o-nas a zbylé pevné zlaté akcenty na světlém podkladu */
+.about-hero .tagline, .about-section h3 .num, .mini-card h4, .fact b { color: var(--blue) !important; }
+.about-hero p, .fact span { color: var(--ink-2) !important; }
+.about-links a { background: #fff !important; border: 1px solid var(--blue) !important; color: var(--blue) !important; border-radius: 3px !important; }
+.about-links a:hover { background: var(--blue) !important; color: #fff !important; }
+.commit-list li { background: #fff !important; border: 1px solid var(--line) !important; border-left: 4px solid var(--blue) !important; border-radius: 3px !important; color: var(--ink) !important; }
+.about-section a, p a, li a { color: var(--blue) !important; }
+.about-section a:hover, p a:hover { color: var(--blue-d) !important; }
+.timeline-content h3, .timeline-content .year, .timeline-year { color: var(--blue-d) !important; }
+table.fleet td.soon { color: var(--muted) !important; }
