@@ -17,3 +17,10 @@ Jeden Cloudflare Worker dělá dvě věci:
 
 ## Limity
 Statické stránky (SOP, roster…) jsou na GitHub Pages veřejné; chráněno je odesílání formulářů a vstup do intranetu na straně klienta.
+
+## Oznámení a soukromé zprávy (Captain a výš)
+Stránky `oznameni.html` a `soukroma-zprava.html` volají worker (`/announce`, `/members`, `/dm`) a ten píše přes bota.
+- Proměnná **ANNOUNCE_CHANNEL_ID** (Text): ID kanálu pro oznámení (Discord → Vývojářský režim → pravý klik na kanál → Kopírovat ID kanálu).
+- Bot musí být v kanálu a mít práva **Zobrazit kanál, Odesílat zprávy, Vkládat odkazy, Zmiňovat @everyone**.
+- Developer Portal → Bot → **Server Members Intent** zapnout (kvůli seznamu příslušníků).
+- Soukromé zprávy: nejvýše 20 příjemců najednou (limit Cloudflare 50 podpožadavků); doručí se jen těm, kdo mají povolené DM.

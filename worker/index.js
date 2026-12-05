@@ -9,7 +9,9 @@
  * TAJNÉ ÚDAJE se nastavují v Cloudflare (Settings → Variables and Secrets → Secret), NIKDY v kódu:
  *   CLIENT_SECRET, BOT_TOKEN, SESSION_SECRET (náhodný řetězec, např. `openssl rand -hex 32`),
  *   WEBHOOK_PATROL, WEBHOOK_BOOKING, WEBHOOK_TRAFFIC, WEBHOOK_COMPLAINT
- * Proměnné (nejsou tajné): ALLOWED_ORIGINS, AVATAR_URL
+ * Proměnné (nejsou tajné): ALLOWED_ORIGINS, AVATAR_URL, ANNOUNCE_CHANNEL_ID (ID kanálu pro oznámení)
+ *
+ * 3) Oznámení a soukromé zprávy (jen Captain a výš): GET /members, POST /announce, POST /dm.
  */
 
 // Veřejná nastavení (identifikátory, žádná tajemství)
@@ -26,6 +28,11 @@ const FORMS = {
     traffic:   { secret: 'WEBHOOK_TRAFFIC',   username: 'SASP Traffic Records',  auth: true },
     complaint: { secret: 'WEBHOOK_COMPLAINT', username: 'SASP Internal Affairs', auth: false },
 };
+
+// Hodnosti Captain a výš smí posílat oznámení a soukromé zprávy
+const COMMAND_RE = /^(captain|colonel|lieutenant colonel|assistant commissioner|deputy commissioner|commissioner|commisioner)\b/i;
+const MAX_DM_RECIPIENTS = 20;   // limit Cloudflare: 50 podpožadavků na jedno volání (1 + 2 na příjemce)
+const MAX_MESSAGE_CHARS = 1800;
 
 const MAX_BODY_BYTES = 30_000;
 const MAX_EMBED_CHARS = 5800;
@@ -101,6 +108,7 @@ async function handleLogin(url, env) {
 
     // Nejvyšší hodnost podle rolí na serveru (přes bota) – jen pro příslušníky
     let rank = 'Civilista';
+    let isCommand = false;
     if (isOfficer) {
         rank = 'Příslušník SASP';
         try {
@@ -113,6 +121,7 @@ async function handleLogin(url, env) {
                     .filter(r => member.roles.includes(r.id) && r.id !== REQUIRED_ROLE_ID && r.name !== '@everyone')
                     .sort((a, b) => b.position - a.position);
                 if (mine.length) rank = mine[0].name.replace(/[-=*|]/g, '').trim();
+                isCommand = mine.some(r => COMMAND_RE.test(r.name.replace(/[-=*|]/g, '').trim()));
             }
         } catch (_) { /* zůstane výchozí hodnost */ }
     }
@@ -126,7 +135,7 @@ async function handleLogin(url, env) {
     else if (uid && /^\d+$/.test(uid)) avatar = `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(uid) >> 22n) % 6n)}.png`;
 
     const token = await signToken({
-        u: name, r: rank, a: isOfficer ? 1 : 0, av: avatar, id: member.user && member.user.id,
+        u: name, r: rank, a: isOfficer ? 1 : 0, c: isCommand ? 1 : 0, av: avatar, id: member.user && member.user.id,
         exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS,
     }, env.SESSION_SECRET);
 
@@ -169,7 +178,7 @@ function cleanEmbed(e) {
 function cors(origin) {
     return {
         'Access-Control-Allow-Origin': origin,
-        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+        'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
         'Access-Control-Allow-Headers': 'Content-Type, Authorization',
         'Access-Control-Max-Age': '86400',
         'Vary': 'Origin',
@@ -236,10 +245,123 @@ async function handleSubmit(request, url, env) {
     return res.ok ? reply(204, origin) : reply(502, origin, 'Upstream error');
 }
 
+/* ---------- Oznámení a soukromé zprávy (jen Captain a výš) ---------- */
+const json = (status, origin, obj) => new Response(JSON.stringify(obj), { status, headers: { ...(origin ? cors(origin) : {}), 'Content-Type': 'application/json' } });
+const botHeaders = (env) => ({ Authorization: `Bot ${env.BOT_TOKEN}`, 'Content-Type': 'application/json' });
+
+function officialEmbed(kind, text, who, env) {
+    const logo = httpsUrl(env.AVATAR_URL) || `${SITE_URL}/logo.png`;
+    const dm = kind === 'dm';
+    const no = (dm ? 'SASP-PZ-' : 'SASP-OZN-') + Math.floor(100000 + Math.random() * 900000);
+    return {
+        author: { name: 'SAN ANDREAS STATE POLICE', icon_url: logo },
+        title: dm ? 'SOUKROMÁ ZPRÁVA' : 'OZNÁMENÍ',
+        description: '**State Police**\n\n' + text,
+        color: 0x1e3a8a,
+        thumbnail: { url: logo },
+        fields: [
+            { name: 'Odesílatel', value: `${String(who.u).slice(0, 60)} (${String(who.r).slice(0, 40)})`, inline: true },
+            { name: 'Číslo dokumentu', value: no, inline: true },
+        ],
+        footer: { text: 'Oficiální sdělení  •  Pouze pro služební použití', icon_url: logo },
+        timestamp: new Date().toISOString(),
+    };
+}
+
+async function listOfficers(env) {
+    const out = [];
+    let after = '0';
+    for (let i = 0; i < 5; i++) {
+        const r = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/members?limit=1000&after=${after}`, { headers: botHeaders(env) });
+        if (!r.ok) throw new Error('members ' + r.status);
+        const page = await r.json();
+        for (const m of page) {
+            if (!m.user || m.user.bot || !Array.isArray(m.roles) || !m.roles.includes(REQUIRED_ROLE_ID)) continue;
+            out.push({ id: m.user.id, name: m.nick || m.user.global_name || m.user.username,
+                av: m.user.avatar ? `https://cdn.discordapp.com/avatars/${m.user.id}/${m.user.avatar}.png?size=64` : '' });
+        }
+        if (page.length < 1000) break;
+        after = page[page.length - 1].user.id;
+    }
+    return out.sort((a, b) => a.name.localeCompare(b.name, 'cs'));
+}
+
+async function handleMessaging(request, url, env) {
+    const origin = request.headers.get('Origin') || '';
+    const allowed = (env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
+    const originOk = allowed.includes(origin);
+    if (request.method === 'OPTIONS') return originOk ? reply(204, origin) : reply(403, null);
+    if (!originOk) return reply(403, null, 'Forbidden');
+    if (!env.BOT_TOKEN) return json(500, origin, { error: 'not_configured' });
+
+    const path = url.pathname;
+    const wantsGet = path === '/members';
+    if ((wantsGet && request.method !== 'GET') || (!wantsGet && request.method !== 'POST')) return reply(405, origin);
+
+    const header = request.headers.get('Authorization') || '';
+    const who = await verifyToken(header.replace(/^Bearer\s+/i, ''), env.SESSION_SECRET);
+    if (!who) return json(401, origin, { error: 'unauthorized' });
+    if (who.a !== 1 || who.c !== 1) return json(403, origin, { error: 'forbidden' });
+
+    if (env.RATE_LIMITER) {
+        const { success } = await env.RATE_LIMITER.limit({ key: String(who.id) + ':msg' });
+        if (!success) return json(429, origin, { error: 'rate_limited' });
+    }
+
+    if (path === '/members') {
+        try { return json(200, origin, { members: await listOfficers(env) }); }
+        catch (_) { return json(502, origin, { error: 'members_failed' }); }
+    }
+
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) return json(413, origin, { error: 'too_large' });
+    let body;
+    try { body = JSON.parse(raw); } catch (_) { return json(400, origin, { error: 'bad_json' }); }
+    const text = typeof body.text === 'string' ? body.text.trim().slice(0, MAX_MESSAGE_CHARS) : '';
+    if (!text) return json(400, origin, { error: 'empty' });
+
+    if (path === '/announce') {
+        const channel = env.ANNOUNCE_CHANNEL_ID;
+        if (!channel || !/^\d+$/.test(channel)) return json(500, origin, { error: 'no_channel' });
+        const r = await fetch(`https://discord.com/api/channels/${channel}/messages`, {
+            method: 'POST', headers: botHeaders(env),
+            body: JSON.stringify({ content: '@everyone', allowed_mentions: { parse: ['everyone'] }, embeds: [officialEmbed('announce', text, who, env)] }),
+        });
+        return r.ok ? json(200, origin, { ok: true }) : json(502, origin, { error: 'discord_' + r.status });
+    }
+
+    if (path === '/dm') {
+        const ids = [...new Set(Array.isArray(body.userIds) ? body.userIds.map(String) : [])].filter(i => /^\d{5,25}$/.test(i));
+        if (!ids.length) return json(400, origin, { error: 'no_recipients' });
+        if (ids.length > MAX_DM_RECIPIENTS) return json(400, origin, { error: 'too_many', max: MAX_DM_RECIPIENTS });
+        let officers;
+        try { officers = await listOfficers(env); } catch (_) { return json(502, origin, { error: 'members_failed' }); }
+        const byId = new Map(officers.map(o => [o.id, o]));
+        const results = [];
+        for (const id of ids) {
+            const person = byId.get(id);
+            if (!person) { results.push({ id, ok: false, error: 'not_member' }); continue; }   // jen členové SASP
+            try {
+                const ch = await fetch('https://discord.com/api/users/@me/channels', { method: 'POST', headers: botHeaders(env), body: JSON.stringify({ recipient_id: id }) });
+                if (!ch.ok) { results.push({ id, name: person.name, ok: false, error: 'dm_channel' }); continue; }
+                const dm = await ch.json();
+                const r = await fetch(`https://discord.com/api/channels/${dm.id}/messages`, {
+                    method: 'POST', headers: botHeaders(env),
+                    body: JSON.stringify({ allowed_mentions: { parse: [] }, embeds: [officialEmbed('dm', text, who, env)] }),
+                });
+                results.push({ id, name: person.name, ok: r.ok, error: r.ok ? undefined : (r.status === 403 ? 'closed_dms' : 'discord_' + r.status) });
+            } catch (_) { results.push({ id, name: person.name, ok: false, error: 'network' }); }
+        }
+        return json(200, origin, { results });
+    }
+    return reply(404, origin);
+}
+
 export default {
     async fetch(request, env) {
         const url = new URL(request.url);
         if (url.pathname.startsWith('/submit/')) return handleSubmit(request, url, env);
+        if (['/members', '/announce', '/dm'].includes(url.pathname)) return handleMessaging(request, url, env);
         if (url.pathname === '/' && request.method === 'GET') return handleLogin(url, env);
         return new Response('Not found', { status: 404 });
     },

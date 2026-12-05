@@ -191,3 +191,4 @@ ul, ol, li, li strong, li b, li em { color: var(--ink) !important; }
 .about-section a:hover, p a:hover { color: var(--blue-d) !important; }
 .timeline-content h3, .timeline-content .year, .timeline-year { color: var(--blue-d) !important; }
 table.fleet td.soon { color: var(--muted) !important; }
+[hidden] { display: none !important; }

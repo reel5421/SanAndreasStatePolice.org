@@ -22,10 +22,10 @@
         ".sasp-deny{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:9999;max-width:92vw;background:#450a0a;color:#fecaca;border:1px solid #dc2626;border-radius:8px;padding:12px 18px;font:600 .95rem sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.5)}";
     document.head.appendChild(st);
 
-    function deny() {
+    function deny(msg) {
         var d = document.createElement("div");
         d.className = "sasp-deny";
-        d.textContent = "⛔ Interní systém je určen pouze pro členy San Andreas State Police.";
+        d.textContent = msg || "⛔ Interní systém je určen pouze pro členy San Andreas State Police.";
         document.body.appendChild(d);
         setTimeout(function () { d.remove(); }, 6000);
     }
@@ -57,6 +57,6 @@
             box.style.justifyContent = "flex-end";
             box.appendChild(u);
         }
-        if (q.get("denied")) { deny(); history.replaceState({}, document.title, location.pathname); }
+        if (q.get("denied")) { deny(q.get("denied") === "command" ? "⛔ Tuto funkci mohou používat pouze hodnosti Captain a výše." : null); history.replaceState({}, document.title, location.pathname); }
     });
 })();

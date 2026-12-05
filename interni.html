@@ -380,7 +380,34 @@
                     </p>
                 </div>
                 <a href="patrol.html" class="card-btn">Otevřít Zápis &rarr;</a>
+    
+            <!-- Oznámení (jen Captain a výš) -->
+            <div class="card" data-command-only hidden>
+                <div>
+                    <div class="card-header">
+                        <h3>📢 Oznámení</h3>
+                    </div>
+                    <p class="card-description">
+                        Oficiální oznámení do Discord kanálu s upozorněním @everyone. Pouze Captain a výše.
+                    </p>
+                </div>
+                <a href="oznameni.html" class="card-btn">Napsat Oznámení &rarr;</a>
             </div>
+
+            <!-- Soukromá zpráva (jen Captain a výš) -->
+            <div class="card" data-command-only hidden>
+                <div>
+                    <div class="card-header">
+                        <h3>✉️ Soukromá zpráva</h3>
+                    </div>
+                    <p class="card-description">
+                        Oficiální soukromá zpráva vybraným příslušníkům přes Discord bota. Pouze Captain a výše.
+                    </p>
+                </div>
+                <a href="soukroma-zprava.html" class="card-btn">Napsat Zprávu &rarr;</a>
+            </div>
+
+        </div>
 
         </div>
 
@@ -400,6 +427,8 @@
         } else if (sess.a === 0) {
             window.location.replace('index.html?denied=1');
         }
+
+        if (sess && sess.c === 1) document.querySelectorAll('[data-command-only]').forEach(el => el.hidden = false);
 
         function logout() {
             sessionStorage.clear();

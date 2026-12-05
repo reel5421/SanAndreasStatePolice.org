@@ -23,6 +23,11 @@
             if (s && s.a === 0) { location.replace("index.html?denied=1"); return null; }
             return s;
         },
+        requireCommand: function () {
+            var s = SASP.requireLogin();
+            if (s && s.c !== 1) { location.replace("interni.html?denied=command"); return null; }
+            return s;
+        },
         authHeaders: function () {
             return { "Content-Type": "application/json", "Authorization": "Bearer " + SASP.token() };
         },
