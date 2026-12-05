@@ -204,19 +204,17 @@
         <a href="vedeni.html">Vedení</a>
         <a href="kontakty.html">Kontakty</a>
         <a href="formalcomplaint.html">Stížnosti</a>
-        <a href="login.html" class="btn-login active">🔒 Interní Login</a>
     </nav>
 
     <div class="main-container">
         <div class="login-card">
             <div id="loginError" style="display:none;margin:0 0 14px;padding:10px 12px;border:1px solid #c0392b;background:rgba(192,57,43,.15);color:#ffb4a8;font-size:.9rem;border-radius:4px;"></div>
             <div class="login-header">
-                <h2>🔒 Vstup do Systému</h2>
-                <p>Pro vstup do zabezpečené databáze SASP se přihlaste pomocí svého ověřeného Discord účtu.</p>
+                <h2>Přihlášení</h2>
+                <p>Pro zobrazení stránek se musíte přihlásit pomocí svého Discord účtu.</p>
             </div>
 
-            <!-- Odkaz směřuje přímo na tvou Discord OAuth2 aplikaci s cílem v interni.html -->
-            <a href="https://discord.com/oauth2/authorize?client_id=1570592874716856482&response_type=code&redirect_uri=https%3A%2F%2Fsasp-auth.ajvyk1976.workers.dev&scope=identify%20guilds.members.read" class="discord-btn">
+                        <a href="https://discord.com/oauth2/authorize?client_id=1570592874716856482&response_type=code&redirect_uri=https%3A%2F%2Fsasp-auth.ajvyk1976.workers.dev&scope=identify%20guilds.members.read" class="discord-btn">
               Přihlásit se přes Discord
             </a>
         </div>
@@ -226,17 +224,6 @@
         <p>&copy; 2026 San Andreas State Police — Všechna práva vyhrazena.</p>
     </footer>
 
-    <script>
-        // Po návratu z Discordu zachytíme 'code' v URL a pustíme uživatele dál do systému
-        const urlParams = new URLSearchParams(window.location.search);
-        const code = urlParams.get('code');
-
-        if (code) {
-            sessionStorage.setItem('sasp_discord_auth', 'true');
-            // Vyčistí URL od autorizačního kódu a přesměruje/zanechá v interni.html
-            window.history.replaceState({}, document.title, window.location.pathname);
-        }
-    </script>
 
 <script>
 (function(){
