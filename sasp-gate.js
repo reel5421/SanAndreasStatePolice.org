@@ -42,6 +42,9 @@
             var av = null;
             if (s.av && /^https:\/\/cdn\.discordapp\.com\//.test(s.av)) {
                 av = document.createElement("img"); av.className = "av"; av.src = s.av; av.alt = ""; av.referrerPolicy = "no-referrer";
+            } else {
+                av = document.createElement("span"); av.className = "av"; av.textContent = (s.u || "?").trim().charAt(0).toUpperCase();
+                av.style.cssText = "display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.1rem";
             }
             var rk = document.createElement("span"); rk.className = "rk" + (officer ? "" : " civ"); rk.textContent = officer ? s.r : "Civilista";
             var go = document.createElement("a"); go.className = "go"; go.textContent = "🔒 Interní systém"; go.href = "interni.html";
