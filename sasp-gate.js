@@ -24,7 +24,7 @@
     function deny() {
         var d = document.createElement("div");
         d.className = "sasp-deny";
-        d.textContent = "⛔ Do interního systému nemůžeš. Přístup mají jen členové SASP Discord serveru s rolí SASP.";
+        d.textContent = "⛔ Interní systém je určen pouze pro členy San Andreas State Police.";
         document.body.appendChild(d);
         setTimeout(function () { d.remove(); }, 6000);
     }
