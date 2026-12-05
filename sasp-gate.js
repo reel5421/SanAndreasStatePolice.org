@@ -13,6 +13,7 @@
     var st = document.createElement("style");
     st.textContent =
         ".sasp-user{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end;font-size:.9rem}" +
+        ".sasp-user .av{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #c59b27;background:#1e293b}" +
         ".sasp-user .nm{color:#fff;font-weight:700}.sasp-user .rk{color:#e3bd4f;border:1px solid #c59b27;padding:2px 9px;border-radius:4px;font-weight:700;font-size:.8rem}" +
         ".sasp-user .rk.civ{color:#cbd5e1;border-color:#64748b}" +
         ".sasp-user a,.sasp-user button{font:inherit;font-weight:700;font-size:.82rem;cursor:pointer;border-radius:5px;padding:5px 11px;text-decoration:none}" +
@@ -37,14 +38,19 @@
         if (box) {
             var u = document.createElement("div");
             u.className = "sasp-user";
-            var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = "🛡️ " + s.u;
+            var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = s.u;
+            var av = null;
+            if (s.av && /^https:\/\/cdn\.discordapp\.com\//.test(s.av)) {
+                av = document.createElement("img"); av.className = "av"; av.src = s.av; av.alt = ""; av.referrerPolicy = "no-referrer";
+            }
             var rk = document.createElement("span"); rk.className = "rk" + (officer ? "" : " civ"); rk.textContent = officer ? s.r : "Civilista";
             var go = document.createElement("a"); go.className = "go"; go.textContent = "🔒 Interní systém"; go.href = "interni.html";
             if (!officer) go.addEventListener("click", function (e) { e.preventDefault(); deny(); });
             var out = document.createElement("button"); out.className = "out"; out.textContent = "Odhlásit";
             out.addEventListener("click", function () { SASP.logout(); });
-            [nm, rk, go, out].forEach(function (x) { u.appendChild(x); });
-            box.style.flexDirection = "column"; box.style.alignItems = "flex-end"; box.style.gap = "8px";
+            [av, nm, rk, go, out].forEach(function (x) { if (x) u.appendChild(x); });
+            box.innerHTML = "";                 // původní 911 / NONSTOP blok nahrazen profilem
+            box.style.justifyContent = "flex-end";
             box.appendChild(u);
         }
         if (q.get("denied")) { deny(); history.replaceState({}, document.title, location.pathname); }

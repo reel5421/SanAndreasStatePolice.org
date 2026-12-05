@@ -118,8 +118,15 @@ async function handleLogin(url, env) {
     }
 
     const name = member.nick || (member.user && (member.user.global_name || member.user.username)) || 'Neznámý příslušník';
+    // Profilovka z Discordu (serverová, jinak globální, jinak výchozí)
+    const uid = member.user && member.user.id;
+    let avatar = '';
+    if (uid && member.avatar) avatar = `https://cdn.discordapp.com/guilds/${GUILD_ID}/users/${uid}/avatars/${member.avatar}.png?size=128`;
+    else if (uid && member.user.avatar) avatar = `https://cdn.discordapp.com/avatars/${uid}/${member.user.avatar}.png?size=128`;
+    else if (uid && /^\d+$/.test(uid)) avatar = `https://cdn.discordapp.com/embed/avatars/${Number((BigInt(uid) >> 22n) % 6n)}.png`;
+
     const token = await signToken({
-        u: name, r: rank, a: isOfficer ? 1 : 0, id: member.user && member.user.id,
+        u: name, r: rank, a: isOfficer ? 1 : 0, av: avatar, id: member.user && member.user.id,
         exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS,
     }, env.SESSION_SECRET);
 
