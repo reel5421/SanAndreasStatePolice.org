@@ -379,6 +379,7 @@
 
     <script src="config.js"></script>
     <script src="sasp-embed.js"></script>
+    <script>SASP.requireLogin();</script>
     <script>
         const WEBHOOK_URL = window.SASP_API + "/submit/traffic";
 
@@ -432,12 +433,11 @@
             // Odeslání na Discord Webhook
             fetch(WEBHOOK_URL, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: SASP.authHeaders(),
                 body: JSON.stringify(discordPayload)
             })
             .then(response => {
+                SASP.check401(response);
                 if (response.ok) {
                     statusMsg.style.color = "#3fb950";
                     statusMsg.textContent = "✅ Záznam o přestupku byl úspěšně odeslán na dispečink!";

@@ -367,6 +367,7 @@
 
     <script src="config.js"></script>
     <script src="sasp-embed.js"></script>
+    <script>SASP.requireLogin();</script>
     <script>
         const WEBHOOK_URL = window.SASP_API + "/submit/patrol";
         const KEY = 'sasp_patrol_v1';
@@ -500,10 +501,11 @@
 
             fetch(WEBHOOK_URL, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: SASP.authHeaders(),
                 body: JSON.stringify(payload)
             })
             .then(response => {
+                SASP.check401(response);
                 if (!response.ok) throw new Error('Chyba při odesílání na Discord.');
                 clearSaved(); state = null;
                 $('patrolForm').reset();

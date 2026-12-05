@@ -1,24 +1,19 @@
-# SASP Forms Worker
+# Worker `sasp-auth` (přihlášení + proxy formulářů)
 
-Proxy mezi formuláři na webu a Discord webhooky. Skutečné webhook adresy jsou jen v Cloudflare (secrets), ne v kódu.
+Jeden Cloudflare Worker dělá dvě věci:
+
+1. **Přihlášení přes Discord** (`GET /?code=…`) – ověří roli, zjistí hodnost a vydá **podepsaný token** (HMAC‑SHA256, platnost 12 h).
+2. **Proxy formulářů** (`POST /submit/<patrol|booking|traffic|complaint>`) – webhook URL jsou jen v Cloudflare, ne v kódu webu.
+   - patrol, booking, traffic vyžadují `Authorization: Bearer <token>`; stížnosti jsou veřejné.
+   - povolené Originy (`ALLOWED_ORIGINS`), limit velikosti, whitelist polí embedu, bez `content`/pingů, jméno odesílatele se doplní z tokenu.
 
 ## Nasazení
-1. V Cloudflare: **Workers & Pages → Create → Worker**, název `sasp-forms`, vložte obsah `index.js` a nasaďte
-   (nebo z této složky: `npx wrangler deploy`).
-2. **Settings → Variables and Secrets** přidejte jako *Secret* čtyři **nové** webhook adresy z Discordu:
+1. Cloudflare → Workers → `sasp-auth` → Edit code → vlož `worker/index.js` → Deploy.
+2. Settings → Variables and Secrets → přidej jako **Secret**:
+   `CLIENT_SECRET`, `BOT_TOKEN`, `SESSION_SECRET` (náhodný řetězec, `openssl rand -hex 32`),
    `WEBHOOK_PATROL`, `WEBHOOK_BOOKING`, `WEBHOOK_TRAFFIC`, `WEBHOOK_COMPLAINT`.
-3. Zkontrolujte proměnnou `ALLOWED_ORIGINS` (adresa webu, bez lomítka na konci).
-4. Do `config.js` v kořeni webu zapište adresu workeru (např. `https://sasp-forms.vase-jmeno.workers.dev`).
+3. Proměnné z `wrangler.toml` (`ALLOWED_ORIGINS`, `AVATAR_URL`) přidej jako obyčejné Variables (nebo nasaď přes `npx wrangler deploy`).
+4. **Po úniku v chatu/kódu resetuj**: Client Secret (Developer Portal → OAuth2 → Reset Secret), Bot Token (Bot → Reset Token) a staré webhooky smaž a vytvoř nové.
 
-## Důležité: staré webhooky zrušte
-Staré adresy zůstávají veřejně vidět v historii repozitáře. V Discordu je **smažte a vytvořte nové**
-(Nastavení kanálu → Integrace → Webhooks) a nové dejte jen do Cloudflare secrets.
-
-## Co worker hlídá
-- přijímá jen `POST /submit/<patrol|booking|traffic|complaint>` z povolené adresy webu,
-- omezuje velikost a tvar zprávy, zahazuje vše kromě embedu a ořezává délky,
-- vypíná zmínky (`@everyone`, `@role`) a nastavuje pevné jméno odesílatele,
-- omezuje četnost odesílání (5 za minutu na IP).
-
-Poznámka: kontrola adresy webu chrání před cizími stránkami, ne před skriptem, který hlavičku podvrhne.
-Proti zneužití pomáhá omezení četnosti a to, že zprávy jdou jen do interního kanálu.
+## Limity
+Statické stránky (SOP, roster…) jsou na GitHub Pages veřejné; chráněno je odesílání formulářů a vstup do intranetu na straně klienta.

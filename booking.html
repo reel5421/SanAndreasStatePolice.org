@@ -383,6 +383,7 @@
 
     <script src="config.js"></script>
     <script src="sasp-embed.js"></script>
+    <script>SASP.requireLogin();</script>
     <script>
         // Nastavený Discord Webhook napevno
         const DISCORD_WEBHOOK_URL = window.SASP_API + "/submit/booking";
@@ -439,12 +440,13 @@
                 console.log("Odesílám požadavek na Discord...");
                 const response = await fetch(DISCORD_WEBHOOK_URL, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: SASP.authHeaders(),
                     body: JSON.stringify(embedData)
                 });
 
                 console.log("Odpověď z Discordu status:", response.status);
 
+                SASP.check401(response);
                 if (response.ok || response.status === 204) {
                     statusMsg.className = 'status-msg status-success';
                     statusMsg.innerText = '✅ Booking report byl úspěšně odeslán na Discord!';
