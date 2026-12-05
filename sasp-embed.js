@@ -18,6 +18,11 @@
         },
         logout: function () { try { sessionStorage.clear(); } catch (e) {} location.href = "login.html"; },
         requireLogin: function () { var s = SASP.session(); if (!s) SASP.logout(); return s; },
+        requireOfficer: function () {
+            var s = SASP.requireLogin();
+            if (s && s.a === 0) { location.replace("index.html?denied=1"); return null; }
+            return s;
+        },
         authHeaders: function () {
             return { "Content-Type": "application/json", "Authorization": "Bearer " + SASP.token() };
         },

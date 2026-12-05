@@ -412,6 +412,8 @@
         if (!sess) {
             sessionStorage.clear();
             window.location.href = "login.html";
+        } else if (sess.a === 0) {
+            window.location.replace('index.html?denied=1');
         } else {
             document.getElementById('officerName').textContent = sess.u;
             document.getElementById('officerRank').textContent = sess.r;

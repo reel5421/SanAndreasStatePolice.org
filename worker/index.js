@@ -81,35 +81,49 @@ async function handleLogin(url, env) {
     } catch (_) { return fail('auth_failed'); }
     if (!tokenData || !tokenData.access_token) return fail('auth_failed');
 
+    // Člen serveru? Jinak je to civilista (přihlášený přes Discord, ale bez přístupu do interního systému).
+    let member = null;
     const memberRes = await fetch(`https://discord.com/api/users/@me/guilds/${GUILD_ID}/member`, {
         headers: { Authorization: `Bearer ${tokenData.access_token}` },
     });
-    if (!memberRes.ok) return fail('not_in_server');
-    const member = await memberRes.json();
-    if (!member.roles || !member.roles.includes(REQUIRED_ROLE_ID)) return fail('no_role');
+    if (memberRes.ok) member = await memberRes.json();
 
-    // Nejvyšší hodnost podle rolí na serveru (přes bota)
-    let rank = 'Příslušník SASP';
-    try {
-        const rolesRes = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/roles`, {
-            headers: { Authorization: `Bot ${env.BOT_TOKEN}` },
+    if (!member) {
+        const meRes = await fetch('https://discord.com/api/users/@me', {
+            headers: { Authorization: `Bearer ${tokenData.access_token}` },
         });
-        if (rolesRes.ok) {
-            const all = await rolesRes.json();
-            const mine = all
-                .filter(r => member.roles.includes(r.id) && r.id !== REQUIRED_ROLE_ID && r.name !== '@everyone')
-                .sort((a, b) => b.position - a.position);
-            if (mine.length) rank = mine[0].name.replace(/[-=*|]/g, '').trim();
-        }
-    } catch (_) { /* zůstane výchozí hodnost */ }
+        if (!meRes.ok) return fail('auth_failed');
+        const me = await meRes.json();
+        member = { roles: [], user: me };
+    }
+
+    const isOfficer = Array.isArray(member.roles) && member.roles.includes(REQUIRED_ROLE_ID);
+
+    // Nejvyšší hodnost podle rolí na serveru (přes bota) – jen pro příslušníky
+    let rank = 'Civilista';
+    if (isOfficer) {
+        rank = 'Příslušník SASP';
+        try {
+            const rolesRes = await fetch(`https://discord.com/api/guilds/${GUILD_ID}/roles`, {
+                headers: { Authorization: `Bot ${env.BOT_TOKEN}` },
+            });
+            if (rolesRes.ok) {
+                const all = await rolesRes.json();
+                const mine = all
+                    .filter(r => member.roles.includes(r.id) && r.id !== REQUIRED_ROLE_ID && r.name !== '@everyone')
+                    .sort((a, b) => b.position - a.position);
+                if (mine.length) rank = mine[0].name.replace(/[-=*|]/g, '').trim();
+            }
+        } catch (_) { /* zůstane výchozí hodnost */ }
+    }
 
     const name = member.nick || (member.user && (member.user.global_name || member.user.username)) || 'Neznámý příslušník';
     const token = await signToken({
-        u: name, r: rank, id: member.user && member.user.id,
+        u: name, r: rank, a: isOfficer ? 1 : 0, id: member.user && member.user.id,
         exp: Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS,
     }, env.SESSION_SECRET);
 
-    return Response.redirect(`${SITE_URL}/interni.html?auth=ok&token=${encodeURIComponent(token)}`, 302);
+    return Response.redirect(`${SITE_URL}/index.html?auth=ok&token=${encodeURIComponent(token)}`, 302);
 }
 
 /* ---------- formuláře: kontrola a odeslání na webhook ---------- */
@@ -177,6 +191,7 @@ async function handleSubmit(request, url, env) {
         const header = request.headers.get('Authorization') || '';
         who = await verifyToken(header.replace(/^Bearer\s+/i, ''), env.SESSION_SECRET);
         if (!who) return reply(401, origin, 'Unauthorized');
+        if (who.a !== 1) return reply(403, origin, 'Forbidden');
     }
 
     if (env.RATE_LIMITER) {

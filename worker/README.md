@@ -2,7 +2,7 @@
 
 Jeden Cloudflare Worker dělá dvě věci:
 
-1. **Přihlášení přes Discord** (`GET /?code=…`) – ověří roli, zjistí hodnost a vydá **podepsaný token** (HMAC‑SHA256, platnost 12 h).
+1. **Přihlášení přes Discord** (`GET /?code=…`) – vydá **podepsaný token** (HMAC‑SHA256, platnost 12 h). Člen serveru s rolí SASP = příslušník (`a:1`, hodnost z rolí); kdokoli jiný = `Civilista` (`a:0`), vidí web, ale ne interní systém ani interní formuláře (403).
 2. **Proxy formulářů** (`POST /submit/<patrol|booking|traffic|complaint>`) – webhook URL jsou jen v Cloudflare, ne v kódu webu.
    - patrol, booking, traffic vyžadují `Authorization: Bearer <token>`; stížnosti jsou veřejné.
    - povolené Originy (`ALLOWED_ORIGINS`), limit velikosti, whitelist polí embedu, bez `content`/pingů, jméno odesílatele se doplní z tokenu.
