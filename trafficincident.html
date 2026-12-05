@@ -377,9 +377,11 @@
         <p>&copy; 2026 San Andreas State Police — Všechna práva vyhrazena.</p>
     </footer>
 
+    <script src="config.js"></script>
     <script src="sasp-embed.js"></script>
+    <script>SASP.requireLogin();</script>
     <script>
-        const WEBHOOK_URL = "https://discord.com/api/webhooks/1565861819573211136/tK1jA-dyMM1dbXOjgrROcXvcAvb8Xdh8LMXwtD3GMUNb8hQ15zzpnVl4QusqFqS3gzZF";
+        const WEBHOOK_URL = window.SASP_API + "/submit/traffic";
 
         document.getElementById('trafficForm').addEventListener('submit', function(e) {
             e.preventDefault();
@@ -431,12 +433,11 @@
             // Odeslání na Discord Webhook
             fetch(WEBHOOK_URL, {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: SASP.authHeaders(),
                 body: JSON.stringify(discordPayload)
             })
             .then(response => {
+                SASP.check401(response);
                 if (response.ok) {
                     statusMsg.style.color = "#3fb950";
                     statusMsg.textContent = "✅ Záznam o přestupku byl úspěšně odeslán na dispečink!";

@@ -4,6 +4,25 @@
     var p2 = function (n) { return String(n).padStart(2, '0'); };
 
     window.SASP = {
+        // ---- Relace (podepsaný token z Workeru; platnost 12 h) ----
+        token: function () { try { return sessionStorage.getItem("sasp_token") || ""; } catch (e) { return ""; } },
+        session: function () {
+            var t = SASP.token(); if (!t) return null;
+            try {
+                var p = t.split(".")[0].replace(/-/g, "+").replace(/_/g, "/");
+                while (p.length % 4) p += "=";
+                var d = JSON.parse(decodeURIComponent(escape(atob(p))));
+                if (!d.exp || d.exp * 1000 < Date.now()) return null;
+                return d;
+            } catch (e) { return null; }
+        },
+        logout: function () { try { sessionStorage.clear(); } catch (e) {} location.href = "login.html"; },
+        requireLogin: function () { var s = SASP.session(); if (!s) SASP.logout(); return s; },
+        authHeaders: function () {
+            return { "Content-Type": "application/json", "Authorization": "Bearer " + SASP.token() };
+        },
+        check401: function (res) { if (res && res.status === 401) SASP.logout(); },
+
         logo: LOGO,
         NAVY: 0x1E3A8A,
         RED: 0xB42318,

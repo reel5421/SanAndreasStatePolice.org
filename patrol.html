@@ -365,9 +365,11 @@
         <p>&copy; 2026 San Andreas State Police — Všechna práva vyhrazena.</p>
     </footer>
 
+    <script src="config.js"></script>
     <script src="sasp-embed.js"></script>
+    <script>SASP.requireLogin();</script>
     <script>
-        const WEBHOOK_URL = "https://discord.com/api/webhooks/1566248004598628495/33SAtrwWHBRbEIqK3S94TgUHB4H39jZULX6so1rBry6Fx-qNO1dQaPqynCsrFA4k2BiC";
+        const WEBHOOK_URL = window.SASP_API + "/submit/patrol";
         const KEY = 'sasp_patrol_v1';
         const $ = id => document.getElementById(id);
         const FIELDS = ['trooperJmeno', 'posadka', 'vozidlo', 'spz', 'fotoPred', 'fotoPo', 'popisUdalosti'];
@@ -499,10 +501,11 @@
 
             fetch(WEBHOOK_URL, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: SASP.authHeaders(),
                 body: JSON.stringify(payload)
             })
             .then(response => {
+                SASP.check401(response);
                 if (!response.ok) throw new Error('Chyba při odesílání na Discord.');
                 clearSaved(); state = null;
                 $('patrolForm').reset();

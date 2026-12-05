@@ -398,23 +398,23 @@
         <p>&copy; 2026 San Andreas State Police — Všechna práva vyhrazena.</p>
     </footer>
 
+    <script src="sasp-embed.js"></script>
     <!-- SKRIPT PRO OVĚŘENÍ, VYPIS JMENA/HODNOSTI A ODHLÁŠENÍ -->
     <script>
         const params = new URLSearchParams(window.location.search);
         
-        if (params.get('auth') === 'ok') {
-            sessionStorage.setItem('sasp_verified', 'true');
-            sessionStorage.setItem('sasp_user', params.get('user') || 'Neznámý příslušník');
-            sessionStorage.setItem('sasp_rank', params.get('rank') || 'Příslušník SASP');
-            // Vyčistí URL adresu od parametrů
+        if (params.get('auth') === 'ok' && params.get('token')) {
+            sessionStorage.setItem('sasp_token', params.get('token'));
             window.history.replaceState({}, document.title, window.location.pathname);
         }
 
-        if (sessionStorage.getItem('sasp_verified') !== 'true') {
+        const sess = SASP.session();
+        if (!sess) {
+            sessionStorage.clear();
             window.location.href = "login.html";
         } else {
-            document.getElementById('officerName').textContent = sessionStorage.getItem('sasp_user');
-            document.getElementById('officerRank').textContent = sessionStorage.getItem('sasp_rank');
+            document.getElementById('officerName').textContent = sess.u;
+            document.getElementById('officerRank').textContent = sess.r;
         }
 
         function logout() {

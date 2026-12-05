@@ -209,6 +209,7 @@
 
     <div class="main-container">
         <div class="login-card">
+            <div id="loginError" style="display:none;margin:0 0 14px;padding:10px 12px;border:1px solid #c0392b;background:rgba(192,57,43,.15);color:#ffb4a8;font-size:.9rem;border-radius:4px;"></div>
             <div class="login-header">
                 <h2>🔒 Vstup do Systému</h2>
                 <p>Pro vstup do zabezpečené databáze SASP se přihlaste pomocí svého ověřeného Discord účtu.</p>
@@ -237,5 +238,12 @@
         }
     </script>
 
+<script>
+(function(){
+  var m={no_code:"Přihlášení nebylo dokončeno. Zkus to znovu.",auth_failed:"Discord přihlášení selhalo (zkontroluj CLIENT_SECRET a redirect URI).",not_in_server:"Nejsi členem SASP Discord serveru.",no_role:"Nemáš požadovanou roli SASP.",server_config:"Worker není dokončen: chybí secret (SESSION_SECRET nebo CLIENT_SECRET)."};
+  var e=new URLSearchParams(location.search).get("error"); if(!e) return;
+  var b=document.getElementById("loginError"); b.textContent=m[e]||("Chyba přihlášení: "+e); b.style.display="block";
+})();
+</script>
 </body>
 </html>
