@@ -267,15 +267,7 @@
             </div>
         </div>
 
-        <!-- IDENTIFIKAČNÍ BUBLINA PŘÍSLUŠNÍKA V HLAVIČCE -->
-        <div class="officer-badge-header">
-            <div class="officer-info">
-                <span>🛡️ <strong id="officerName">Načítání...</strong></span>
-                <span>•</span>
-                <span>Hodnost: <span id="officerRank" class="rank-tag">Načítání...</span></span>
-            </div>
-            <button onclick="logout()" class="logout-btn-header">Odhlásit</button>
-        </div>
+        <div></div>
     </header>
 
     <nav>
@@ -399,24 +391,14 @@
     </footer>
 
     <script src="sasp-embed.js?v=3"></script>
+    <script src="sasp-gate.js?v=3"></script>
     <!-- SKRIPT PRO OVĚŘENÍ, VYPIS JMENA/HODNOSTI A ODHLÁŠENÍ -->
     <script>
-        const params = new URLSearchParams(window.location.search);
-        
-        if (params.get('auth') === 'ok' && params.get('token')) {
-            sessionStorage.setItem('sasp_token', params.get('token'));
-            window.history.replaceState({}, document.title, window.location.pathname);
-        }
-
         const sess = SASP.session();
         if (!sess) {
-            sessionStorage.clear();
-            window.location.href = "login.html";
+            window.location.replace("login.html");
         } else if (sess.a === 0) {
             window.location.replace('index.html?denied=1');
-        } else {
-            document.getElementById('officerName').textContent = sess.u;
-            document.getElementById('officerRank').textContent = sess.r;
         }
 
         function logout() {

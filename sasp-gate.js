@@ -48,10 +48,11 @@
             }
             var rk = document.createElement("span"); rk.className = "rk" + (officer ? "" : " civ"); rk.textContent = officer ? s.r : "Civilista";
             var go = document.createElement("a"); go.className = "go"; go.textContent = "🔒 Interní systém"; go.href = "interni.html";
+            var onInterni = /interni\.html$/.test(location.pathname);
             if (!officer) go.addEventListener("click", function (e) { e.preventDefault(); deny(); });
             var out = document.createElement("button"); out.className = "out"; out.textContent = "Odhlásit";
             out.addEventListener("click", function () { SASP.logout(); });
-            [av, nm, rk, go, out].forEach(function (x) { if (x) u.appendChild(x); });
+            [av, nm, rk, onInterni ? null : go, out].forEach(function (x) { if (x) u.appendChild(x); });
             box.innerHTML = "";                 // původní 911 / NONSTOP blok nahrazen profilem
             box.style.justifyContent = "flex-end";
             box.appendChild(u);
